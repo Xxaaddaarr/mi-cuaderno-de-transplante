@@ -47,7 +47,7 @@ function withCSP(page) {
   const hashes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
   const sbu = new URL(cfg.url), SB = sbu.origin, WS = 'wss://' + sbu.host;
   const csp = [
-    "default-src 'none'", `script-src ${hashes.join(' ')}`,
+    "default-src 'none'", `script-src 'self' ${hashes.join(' ')}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com",
     `img-src 'self' data: blob: ${SB}`, `media-src 'self' blob: ${SB}`, `connect-src 'self' ${SB} ${WS}`,
     "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
@@ -58,6 +58,20 @@ function withCSP(page) {
 }
 fs.writeFileSync(path.join(root, 'dist/index.html'), withCSP(html));
 fs.writeFileSync(path.join(teamDir, 'index.html'), withCSP(team));
+
+// Guía de una página para pacientes
+fs.mkdirSync(path.join(root, 'dist/guia'), { recursive: true });
+fs.copyFileSync(path.join(root, 'guia/index.html'), path.join(root, 'dist/guia/index.html'));
+
+// Lector de recetas (OCR) que corre dentro del celular: se publica junto a la página y se descarga solo al usarlo.
+const ocrDir = path.join(root, 'dist/ocr');
+for (const d of ['core', 'lang']) fs.mkdirSync(path.join(ocrDir, d), { recursive: true });
+const nm = p => path.join(root, 'node_modules', p);
+fs.copyFileSync(nm('tesseract.js/dist/tesseract.min.js'), path.join(ocrDir, 'tesseract.min.js'));
+fs.copyFileSync(nm('tesseract.js/dist/worker.min.js'), path.join(ocrDir, 'worker.min.js'));
+for (const f of ['tesseract-core-simd-lstm.wasm.js', 'tesseract-core-lstm.wasm.js']) fs.copyFileSync(nm('tesseract.js-core/' + f), path.join(ocrDir, 'core', f));
+fs.copyFileSync(nm('@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz'), path.join(ocrDir, 'lang', 'spa.traineddata.gz'));
+fs.copyFileSync(nm('tesseract.js/LICENSE.md'), path.join(ocrDir, 'LICENSE-tesseract.js.md'));
 
 const appDir = path.join(root, '../app/src');
 if (fs.existsSync(appDir)) fs.writeFileSync(path.join(appDir, 'webapp.js'), `// Generado por web/build.mjs. No editar a mano.\nexport default ${JSON.stringify(html)};\n`);

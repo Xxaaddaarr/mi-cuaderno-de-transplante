@@ -31,3 +31,32 @@ cd app && npx eas-cli@latest build -p android --profile preview   # APK en la nu
 ```
 
 La página publicada vive en la rama `gh-pages` (copia de `web/dist/`): la del paciente en la raíz y la app del equipo en `equipo/`.
+
+## Cuentas de pacientes y alta
+
+- Las cuentas las crea la unidad: **Pacientes → Crear cuenta de paciente** (admin o médico), con contraseña temporal y un mensaje listo para WhatsApp. La app del paciente ya no ofrece registrarse.
+- Un paciente solo aparece en el panel cuando la unidad lo **da de alta** (`patients.enrolled`). Quien se registre por otra vía queda en **Esperando alta**.
+- El admin puede dar una **nueva contraseña temporal** (no a otro admin). Todo queda en `staff_log`.
+- Al primer ingreso el paciente acepta el **consentimiento de datos** (Ley N.° 29733); queda `consent_at` y `consent_version`.
+
+## Receta con foto
+
+**Mi plan → Actualizar con foto de la receta.** El texto se lee dentro del celular con Tesseract.js (sin servicios externos; la foto no sale del equipo). Los archivos del lector se publican en `ocr/` y se descargan la primera vez (~6 MB). `parseReceta()` entiende el formato MINSA/SIS (C/12 HORAS, MEDIA DOSIS, 1 VEZ SEMANAL, POR N DÍAS, pasos de bajada en OBS) y arma una pantalla de revisión: nada se guarda sin confirmar.
+
+## Respaldos
+
+Cada día a las 05:17 (Lima) el workflow `.github/workflows/respaldo.yml` exporta todas las tablas (`scripts/respaldo.py`, solo lectura), las cifra con AES-256 y las guarda 90 días como artefacto **respaldo-cifrado** en GitHub Actions. Necesita dos secretos del repositorio: `SUPABASE_ACCESS_TOKEN` (Supabase → Account → Access Tokens) y `BACKUP_PASSPHRASE` (frase larga que guardas tú; sin ella el respaldo no se puede abrir). El workflow tiene que estar en la rama `main`.
+
+Restaurar:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in respaldo-AAAA-MM-DD.tgz.enc -out respaldo.tgz
+tar -xzf respaldo.tgz
+python3 scripts/restaurar.py respaldo > restaurar.sql   # luego pegar en Supabase → SQL Editor
+```
+
+La restauración solo agrega lo que falte (no borra ni pisa filas).
+
+## Guía para pacientes
+
+`web/guia/` se publica en `…/guia/`: instalar, entrar, cargar la receta, dejar lista la alarma, el día a día y qué hacer si algo falla.

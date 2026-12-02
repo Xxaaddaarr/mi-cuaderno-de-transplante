@@ -1,0 +1,54 @@
+# Respaldo diario de Mi Cuaderno Tx.
+# Exporta todas las tablas (solo lectura), las cifra con la clave BACKUP_PASSPHRASE y guarda el archivo
+# cifrado como artefacto por 90 días. Sin la clave nadie puede leerlo (el repositorio es público).
+# Restaurar: descargar el artefacto, descifrar y convertir a SQL (ver README, sección Respaldos).
+name: Respaldo diario
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 05:17 en Lima, todos los días
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar que existan las claves
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Faltan los secretos SUPABASE_ACCESS_TOKEN y/o BACKUP_PASSPHRASE en Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          if [ ${#BACKUP_PASSPHRASE} -lt 20 ]; then echo "::error::BACKUP_PASSPHRASE debe tener al menos 20 caracteres"; exit 1; fi
+
+      - name: Exportar datos
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 scripts/respaldo.py respaldo
+
+      - name: Cifrar
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          fecha=$(date -u +%Y-%m-%d)
+          tar -czf respaldo.tgz respaldo
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in respaldo.tgz -out "respaldo-$fecha.tgz.enc" -pass env:BACKUP_PASSPHRASE
+          rm -rf respaldo respaldo.tgz
+          ls -la respaldo-*.enc
+
+      - name: Guardar el archivo cifrado (90 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-cifrado
+          path: respaldo-*.tgz.enc
+          retention-days: 90
+          if-no-files-found: error
