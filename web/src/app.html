@@ -1453,7 +1453,7 @@ function sideHTML(){
   return `<div class="brand"><img src="icon-192.png" alt=""><div>Mi Cuaderno Tx<small>Equipo de trasplante</small></div></div>
     <button class="nav" data-act="panel"${!inView?' aria-current="page"':''}>${I.list}Pacientes</button>
     ${inView?`<div class="pbox"><span class="sub2">Paciente abierto</span><b>${esc(patientName)}</b>${canEditPlan?`<button class="btn small primary" data-act="plan" style="margin-top:10px">${I.list} Editar plan</button>`:'<span class="sub2" style="margin-top:6px">Solo lectura</span>'}</div>`:''}
-    ${staffRole==='admin'||staffRole==='doctor'?`<button class="nav" data-act="patients-admin">${I.plus}Agregar o dar de alta pacientes</button>`:''}
+    ${staffRole==='admin'||staffRole==='doctor'?`<button class="nav" data-act="patients-admin">${I.plus}Pacientes</button>`:''}
     ${staffRole==='admin'?`<button class="nav" data-act="staff">${I.steth}Personal</button>`:''}
     <button class="nav" data-act="acct">${I.bell}Cuenta y apariencia</button>
     <div class="who"><b>${esc(staffName||'')}</b>${RL[staffRole]||''}</div>`;
@@ -1544,7 +1544,7 @@ function patientsAdminHTML(){
   ${pwNote()}
   <form id="pt-form" class="card" novalidate>
     <h2>Crear cuenta de paciente</h2>
-    <p class="sub">La cuenta queda dada de alta y aparece en el panel. Si el correo ya tiene cuenta, solo se da de alta.</p>
+    <p class="sub">La cuenta queda aceptada y aparece en el panel. Si el correo ya tiene cuenta, solo se acepta.</p>
     <div class="fgrid">
       <div class="field full"><label for="pt-name">Nombre</label><input id="pt-name" autocomplete="off" placeholder="Ej. Ana Pérez"></div>
       <div class="field full"><label for="pt-email">Correo</label><input id="pt-email" type="email" inputmode="email" autocapitalize="none" autocomplete="off"></div>
@@ -1552,11 +1552,11 @@ function patientsAdminHTML(){
       <div class="field"><label for="pt-pass">Contraseña temporal</label><input id="pt-pass" autocomplete="off" value="${genPass()}"></div>
     </div>
     <p class="err" id="pt-err" hidden></p>
-    <button class="btn primary" type="submit">Crear y dar de alta</button>
+    <button class="btn primary" type="submit">Crear y aceptar</button>
   </form>
-  <div class="sec"><h2>Esperando alta</h2>
-    ${pendingList==null?'<p class="hint">Cargando…</p>':pendingList.length?`<div class="plist">${pendingList.map(x=>`<div class="pitem"><div style="min-width:0"><b>${esc(x.name||'Sin nombre')}</b><div class="med-note">${esc(x.email||'')} · ${fmtShort(dkey(new Date(x.created_at)))}</div></div><button class="btn small" data-act="pt-enroll" data-id="${esc(x.id)}">Dar de alta</button></div>`).join('')}</div>`:'<p class="empty-s">Nadie esperando.</p>'}
-    <p class="hint">Solo des de alta a pacientes de la unidad que reconozcas.</p>
+  <div class="sec"><h2>Esperando aprobación</h2>
+    ${pendingList==null?'<p class="hint">Cargando…</p>':pendingList.length?`<div class="plist">${pendingList.map(x=>`<div class="pitem"><div style="min-width:0"><b>${esc(x.name||'Sin nombre')}</b><div class="med-note">${esc(x.email||'')} · ${x.desde?fmtShort(dkey(new Date(x.desde))):''}</div></div><button class="btn small" data-act="pt-enroll" data-id="${esc(x.id)}">Aceptar</button></div>`).join('')}</div>`:'<p class="empty-s">Nadie esperando.</p>'}
+    <p class="hint">Acepta solo a pacientes de la unidad que reconozcas.</p>
   </div>
   ${isAdmin&&panelRows&&panelRows.length?`<div class="sec"><h2>Olvidó su contraseña</h2><div class="plist">${panelRows.filter(r=>r.id!==session.user.id).map(r=>`<div class="pitem"><b>${esc(r.name)}</b><button class="btn small ghost" data-act="pw-reset" data-id="${esc(r.id)}" data-name="${esc(r.name)}">Nueva contraseña</button></div>`).join('')||'<p class="empty-s">Sin otros pacientes.</p>'}</div></div>`:''}`;
 }
@@ -2240,7 +2240,7 @@ document.addEventListener('click',e=>{
     case 'own':backToOwn();break;
     case 'staff':openStaff();break;
     case 'patients-admin':openPatientsAdmin();break;
-    case 'pt-enroll':if(armed(b,'¿Dar de alta?')){sb.rpc('staff_set_enrolled',{p_patient:b.dataset.id,p_on:true}).then(({error})=>{if(error)return toast(error.message||'No se pudo');toast('Paciente dado de alta');panelRows=null;loadPanel();openPatientsAdmin()})}break;
+    case 'pt-enroll':if(armed(b,'¿Aceptar?')){sb.rpc('staff_set_enrolled',{p_patient:b.dataset.id,p_on:true}).then(({error})=>{if(error)return toast(error.message||'No se pudo');toast('Paciente aceptado');panelRows=null;loadPanel();openPatientsAdmin()})}break;
     case 'pt-copy':{const txt=ptCreated?welcomeMsg(ptCreated):'';try{navigator.clipboard.writeText(txt).then(()=>toast('Mensaje copiado. Pégalo en WhatsApp.'),()=>toast('Selecciona el texto y cópialo'))}catch(err){toast('Selecciona el texto y cópialo')}break}
     case 'pw-reset':if(armed(b,'¿Cambiar? Toca otra vez')){const pass=genPass(), name=b.dataset.name;sb.rpc('admin_reset_password',{p_user:b.dataset.id,p_password:pass}).then(({error})=>{if(error)return toast(error.message||'No se pudo');pwShown={name,pass};sheetIn.innerHTML=document.getElementById('pt-form')?patientsAdminHTML():staffHTML();sheet.scrollTop=0})}break;
     case 'staff-toggle':sb.rpc('admin_set_staff_active',{p_user:b.dataset.id,p_active:b.dataset.on==='1'}).then(({error})=>{if(error)toast(error.message||'No se pudo');else openStaff()});break;

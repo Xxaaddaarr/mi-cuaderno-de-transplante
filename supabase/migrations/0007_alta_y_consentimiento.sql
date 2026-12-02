@@ -36,7 +36,7 @@ language plpgsql set search_path = public as $$
 begin
   if coalesce(current_setting('mct.enroll', true), '') = 'on' then return new; end if;
   if tg_op = 'INSERT' then new.enrolled := false;
-  elsif new.enrolled is distinct from old.enrolled then raise exception 'El alta la da la unidad de trasplante';
+  elsif new.enrolled is distinct from old.enrolled then raise exception 'Solo la unidad de trasplante acepta pacientes';
   end if;
   return new;
 end $$;
@@ -92,7 +92,7 @@ begin
   on conflict (id) do update set enrolled = true, tx_date = coalesce(public.patients.tx_date, excluded.tx_date);
   perform set_config('mct.enroll', 'off', true);
   insert into public.staff_log (actor, actor_name, target, action, after)
-  values (auth.uid(), coalesce((select display_name from public.staff where user_id = auth.uid()), ''), uid, 'alta paciente',
+  values (auth.uid(), coalesce((select display_name from public.staff where user_id = auth.uid()), ''), uid, 'paciente aceptado',
           jsonb_build_object('email', em, 'name', trim(p_name)));
   return uid;
 end $$;
@@ -101,15 +101,15 @@ grant execute on function public.staff_create_patient(text, text, text, date) to
 
 -- Pacientes que se registraron solos y esperan el alta (admin o médico).
 create or replace function public.staff_pending_patients()
-returns table (id uuid, name text, email text, created_at timestamptz)
+returns table (id uuid, name text, email text, desde timestamptz)
 language plpgsql stable security definer set search_path = public, auth as $$
 begin
   if public.staff_role() not in ('admin', 'doctor') then raise exception 'Sin permiso'; end if;
   return query
-    select p.id, coalesce(pr.display_name, ''), u.email::text, p.created_at
+    select p.id, coalesce(pr.display_name, ''), u.email::text, u.created_at
     from public.patients p join auth.users u on u.id = p.id left join public.profiles pr on pr.id = p.id
     where not p.enrolled and not exists (select 1 from public.staff s where s.user_id = p.id)
-    order by p.created_at desc;
+    order by u.created_at desc;
 end $$;
 revoke all on function public.staff_pending_patients() from public, anon;
 grant execute on function public.staff_pending_patients() to authenticated;
@@ -125,7 +125,7 @@ begin
   perform set_config('mct.enroll', 'off', true);
   insert into public.staff_log (actor, actor_name, target, action, after)
   values (auth.uid(), coalesce((select display_name from public.staff where user_id = auth.uid()), ''), p_patient,
-          case when p_on then 'alta paciente' else 'retiro del panel' end, null);
+          case when p_on then 'paciente aceptado' else 'paciente retirado del panel' end, null);
 end $$;
 revoke all on function public.staff_set_enrolled(uuid, boolean) from public, anon;
 grant execute on function public.staff_set_enrolled(uuid, boolean) to authenticated;
