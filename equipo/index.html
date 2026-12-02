@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-t+TASClpYs8OowKOlo42W/5kHENsaovB19Sk44C6tWs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-M1NsTC33lgEnrmlCnMgk6xvxmEvIXW9wNJG22b5nBb4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B7A68">
@@ -131,6 +131,20 @@ b{font-weight:700}
 .flents summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
 .flent{display:grid;grid-template-columns:52px 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .flent .x{width:30px;height:30px}
+.wmsg{white-space:pre-wrap;font:13px/1.45 var(--f-body);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.rlist{display:grid;gap:10px}
+.rcard{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--surface)}
+.rcard.ok{border-left-color:var(--ok)}.rcard.warn{border-left-color:var(--warn)}.rcard.due{border-left-color:var(--accent)}.rcard.bad{border-left-color:var(--bad)}
+.rcard .rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rcard .rh .checkrow{margin:0}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl{display:grid;gap:3px;font-size:12.5px;color:var(--muted);font-weight:600}
+.fl input,.fl select,.rcard select{font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-width:0}
+.steps{display:grid;gap:6px}
+.srow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
+.srow input{width:58px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rximg{width:100%;border-radius:10px;margin-top:8px}
+.rxd summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
 .checks{display:grid;gap:8px}
 .dcheck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .dcheck .dot-s{width:12px;height:12px;border-radius:50%;background:var(--ok)}
@@ -450,7 +464,6 @@ dialog[open]::backdrop{animation:fadeIn .25s ease}
 </div>
 <nav class="tabs" aria-label="Secciones"><div class="tabs-inner" id="tabs"></div></nav>
 <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"><div class="sheet-in" id="sheet-in"></div></dialog>
-<dialog id="cam" class="cam" aria-label="Verificar toma"><div class="cam-in" id="cam-in"></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -767,7 +780,7 @@ function cleanDay(d){
 }
 function cleanState(st){
   const p=st&&st.plan&&typeof st.plan==='object'?st.plan:null, vf=p&&p.verify&&typeof p.verify==='object'?p.verify:{};
-  const plan=p?{txDate:okDay(p.txDate)||'',labDate:okDay(p.labDate)||'',labTentative:!!p.labTentative,base:okDay(p.base)||'',verify:{mode:/^[a-z]{1,12}$/.test(vf.mode||'')?vf.mode:'off',scope:vf.scope==='all'?'all':'strict'},waterGoal:Math.max(500,Math.min(10000,okNum(p.waterGoal)||3000)),meds:(Array.isArray(p.meds)?p.meds:[]).map(cleanV).filter(Boolean)}:null;
+  const plan=p?{consentAt:typeof p.consentAt==='string'?p.consentAt.slice(0,40):'',txDate:okDay(p.txDate)||'',labDate:okDay(p.labDate)||'',labTentative:!!p.labTentative,base:okDay(p.base)||'',verify:{mode:/^[a-z]{1,12}$/.test(vf.mode||'')?vf.mode:'off',scope:vf.scope==='all'?'all':'strict'},waterGoal:Math.max(500,Math.min(10000,okNum(p.waterGoal)||3000)),meds:(Array.isArray(p.meds)?p.meds:[]).map(cleanV).filter(Boolean)}:null;
   const days={};
   if(st&&st.days&&typeof st.days==='object')for(const [k,d] of Object.entries(st.days)){if(!RX_DAY.test(k))continue;const c=cleanDay(d);if(c)days[k]=c}
   return {plan,days};
@@ -798,7 +811,7 @@ async function loadPatient(pid){
   return assemble(pt.data,mv,ds,dy,rd,lb,fl);
 }
 function assemble(p,mv,ds,dy,rd,lb,fl=[]){
-  const plan={txDate:p&&p.tx_date||'',labDate:p&&p.lab_date||'',labTentative:!!(p&&p.lab_tentative),base:p&&p.base_date||'',verify:p&&p.verify||{mode:'off',scope:'strict'},waterGoal:p&&p.water_goal||3000,meds:mv.map(toV)};
+  const plan={consentAt:p&&p.consent_at||'',txDate:p&&p.tx_date||'',labDate:p&&p.lab_date||'',labTentative:!!(p&&p.lab_tentative),base:p&&p.base_date||'',verify:p&&p.verify||{mode:'off',scope:'strict'},waterGoal:p&&p.water_goal||3000,meds:mv.map(toV)};
   const days={}, D=k=>(days[k]=days[k]||{});
   ds.forEach(r=>{const d=D(r.day);d.doses=d.doses||{};const o={s:r.status};if(r.at)o.at=r.at;if(r.until)o.until=r.until;if(r.qty!=null)o.q=Number(r.qty);if(r.mg!=null)o.mg=Number(r.mg);if(r.n!=null)o.n=r.n;if(r.reason)o.reason=r.reason;if(r.nt)o.nt=true;if(r.verif)o.verif=r.verif;if(r.sched)o.sched=r.sched;d.doses[r.med_gid+'#'+r.idx]=o});
   dy.forEach(r=>{const d=D(r.day);if(r.peso!=null)d.peso=Number(r.peso);if(r.diu!=null)d.diu=r.diu;if(r.agua!=null)d.agua=r.agua;if(r.dren!=null)d.dren=r.dren;if(r.sint&&r.sint.length)d.sint=r.sint;if(r.nota)d.nota=r.nota});
@@ -869,7 +882,6 @@ async function flush(){
     }
   }catch(e){console.warn('flush',e)}
   flushing=false;if(rejected.length!==rj0)safeRender();else renderTop();
-  uploadPending();
 }
 window.addEventListener('online',()=>{flush();refresh()});
 setInterval(flush,30000);
@@ -883,7 +895,9 @@ async function refresh(){
   try{
     const fresh=await loadPatient(patientId);
     if(rev!==localRev||outbox.length){setTimeout(refresh,1500);return}
-    S=fresh;stale=false;phase='ready';cacheSave();safeRender();
+    S=fresh;stale=false;phase='ready';cacheSave();
+    if(needsConsent()){phase='consent';render();return}
+    safeRender();
     if(sheet.open&&!planEdit&&!cur)refreshPlan();
     syncNative();
   }catch(e){stale=true;if(phase==='loading'&&(S.plan||Object.keys(S.days).length))phase='ready';safeRender()}
@@ -1052,7 +1066,7 @@ window.mctNativeAction=function(a){
   if(!list.length){render();return}
   // Hora real en que se tocó "Tomé" en la alarma (aunque la app se abra después)
   const ts=Number(a.ts), when=Number.isFinite(ts)&&ts>0&&ts<=Date.now()&&Date.now()-ts<18*3600e3?new Date(ts):new Date(), at=pad(when.getHours())+':'+pad(when.getMinutes());
-  if(a.action==='taken'){saveDay(a.k,d=>{list.forEach(s=>{putRec(d,a.k,s.med,s.i,{s:'taken',at,...defAmt(s.med,a.k)})})});toast(`Registrado a las ${at}: ${uniqNames(list)}`);startVerify(a.k,list)}
+  if(a.action==='taken'){saveDay(a.k,d=>{list.forEach(s=>{putRec(d,a.k,s.med,s.i,{s:'taken',at,...defAmt(s.med,a.k)})})});toast(`Registrado a las ${at}: ${uniqNames(list)}`)}
   else if(a.action==='snooze'){const until=snoozeUntil(a.k);saveDay(a.k,d=>{list.forEach(s=>{putRec(d,a.k,s.med,s.i,{s:'snooze',until})})});toast(`Te recordamos a las ${fromMin(toMin(until))}`)}
   else render();
 };
@@ -1092,164 +1106,6 @@ function diagWarnHTML(){
   const ch=diagChecks();if(!ch)return '';
   const bad=ch.filter(c=>c.crit&&!c.ok);if(!bad.length)return '';
   return `<div class="note bad">${I.alert}<div><b>Tu alarma podría no sonar:</b> ${bad.map(c=>c.t.toLowerCase()).join(', ')}.<div style="margin-top:8px"><button class="btn small" data-act="diag">Revisar y arreglar</button></div></div></div>`;
-}
-
-/* ---------- verificación de tomas: versión A (foto) o B (video de 5 s), siempre en vivo ---------- */
-const verifyCfg=()=>(S.plan&&S.plan.verify)||{mode:'off',scope:'strict'};
-const needsVerify=m=>{const v=verifyCfg();return v.mode!=='off'&&(v.scope==='all'||!!m.strict)};
-const demoBlobs={};
-const idb=(()=>{
-  let dbp=null;
-  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('mct',1);r.onupgradeneeded=()=>r.result.createObjectStore('up');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
-  const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('up',mode);const q=fn(t.objectStore('up'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
-  return {
-    put:(k,v)=>run('readwrite',st=>st.put(v,k)),
-    get:k=>run('readonly',st=>st.get(k)),
-    del:k=>run('readwrite',st=>st.delete(k)),
-    all:()=>open().then(db=>new Promise((res,rej)=>{const out=[];const c=db.transaction('up').objectStore('up').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out.push([x.key,x.value]);x.continue()}else res(out)};c.onerror=()=>rej(c.error)})),
-  };
-})();
-let uploading=false;
-async function uploadPending(){
-  if(uploading||!sb||!navigator.onLine)return;
-  uploading=true;
-  try{
-    for(const [path,v] of await idb.all()){
-      const {error}=await sb.storage.from('verificaciones').upload(path,v.blob,{contentType:v.type,upsert:false});
-      if(error&&!/exist|duplicate/i.test(error.message||''))break;
-      await idb.del(path);
-      if(v.k&&S.days[v.k])saveDay(v.k,d=>{Object.values(d.doses||{}).forEach(r=>{if(r.verif&&r.verif.path===path)r.verif.up=true})});
-    }
-  }catch(e){}
-  uploading=false;
-}
-window.addEventListener('online',()=>uploadPending());
-
-let cam=null;
-const camEl=()=>document.getElementById('cam'), camIn=()=>document.getElementById('cam-in');
-const pad2=n=>String(n).padStart(2,'0');
-const stampTxt=(names,d)=>`Mi Cuaderno Tx · ${names} · ${pad2(d.getDate())}/${pad2(d.getMonth()+1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-function askNativeCamera(){
-  if(!NATIVE)return Promise.resolve(true);
-  return new Promise(res=>{const t=setTimeout(()=>res(true),8000);window.mctCameraPermission=g=>{clearTimeout(t);res(!!g)};nativePost({type:'camera'})});
-}
-// Abre la cámara para verificar las tomas recién marcadas (list: [{med,i,time}] del día k).
-/* Modo "al azar": en cada toma se sortea (con el generador criptográfico del celular) si se pide foto.
-   No hay patrón ni horario fijo: cada toma tiene la misma probabilidad, independiente de las anteriores. */
-const RANDOM_P=0.35;
-const coin=p=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296<p}catch(e){return Math.random()<p}};
-async function startVerify(k,list,forced){
-  list=(list||[]).filter(s=>needsVerify(s.med));
-  if(!list.length||!canWrite)return;
-  if(verifyCfg().mode==='random'&&!forced&&!coin(RANDOM_P))return;
-  if(cam)stopCam();
-  const mode=verifyCfg().mode==='random'?'photo':verifyCfg().mode;
-  cam={k,list,mode,names:[...new Set(list.map(s=>s.med.name))].join(', '),time:list[0].time,opened:Date.now(),stream:null,blob:null,url:null,state:'live'};
-  const el=camEl();if(!el.open)el.showModal();
-  renderCam();
-  if(!(await askNativeCamera())){cam.state='error';cam.err='La app no tiene permiso para usar la cámara. Actívalo en Ajustes → Aplicaciones → Mi Cuaderno Tx → Permisos.';return renderCam()}
-  try{
-    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});
-    renderCam();
-  }catch(e){cam.state='error';cam.err='No se pudo abrir la cámara. Revisa que la app tenga permiso de cámara.';renderCam()}
-}
-function stopCam(){
-  if(!cam)return;
-  clearInterval(cam.tick);cancelAnimationFrame(cam.raf);
-  if(cam.rec&&cam.rec.state!=='inactive')try{cam.rec.stop()}catch(e){}
-  if(cam.stream)cam.stream.getTracks().forEach(t=>t.stop());
-  cam=null;
-  const el=camEl();if(el.open)el.close();
-}
-function renderCam(){
-  if(!cam)return;
-  const A=cam.mode==='photo';
-  const head=`<div class="cam-top"><div><div class="eyebrow" style="color:#C9D2E3">Versión ${A?'A · Foto':'B · Video'} · ${cam.time}</div><b>${esc(cam.names)}</b></div><span class="chip neutral num" id="cam-clock">0:00</span></div>`;
-  let body='',foot='';
-  if(cam.state==='error'){
-    body=`<div class="cam-msg">${esc(cam.err)}</div>`;
-    foot=`<button class="btn" data-act="cam-skip">Cerrar</button>`;
-  }else if(cam.state==='review'){
-    body=A?`<img class="cam-view fit" src="${cam.url}" alt="Foto de verificación">`:`<video class="cam-view fit" src="${cam.url}" autoplay loop muted playsinline></video>`;
-    foot=`<div class="row2"><button class="btn" data-act="cam-retry">Repetir</button><button class="btn primary" data-act="cam-send">Enviar</button></div>`;
-  }else{
-    body=`<video class="cam-view mirror" id="cam-video" autoplay muted playsinline></video><div class="cam-count" id="cam-count" hidden></div>`;
-    foot=`<p class="cam-tip">${A?'Muestra la pastilla en tu mano, junto a tu cara, y toma la foto.':'Toca grabar, pon la pastilla en tu boca y toma agua. Se graban 5 segundos.'}</p>
-      <div class="cam-ctrl"><button class="shutter${A?'':' rec'}" data-act="cam-shot" aria-label="${A?'Tomar foto':'Grabar 5 segundos'}"${cam.stream&&cam.state==='live'?'':' disabled'}><i></i></button></div>`;
-  }
-  camIn().innerHTML=head+`<div class="cam-stage">${body}</div><div class="cam-foot">${foot}<button class="btn ghost cam-skip" data-act="cam-skip">Ahora no</button></div>`;
-  const v=document.getElementById('cam-video');
-  if(v&&cam.stream){v.srcObject=cam.stream;v.play().catch(()=>{})}
-  clearInterval(cam.tick);
-  const clk=()=>{const e=Math.floor((Date.now()-cam.opened)/1000),c=document.getElementById('cam-clock');if(c)c.textContent=`${Math.floor(e/60)}:${pad2(e%60)}`};
-  clk();cam.tick=setInterval(clk,1000);
-}
-// Dibuja el cuadro de la cámara (como espejo, igual que se ve) y estampa nombre, fecha y hora.
-function drawStamped(ctx,v,w,h){
-  ctx.save();ctx.translate(w,0);ctx.scale(-1,1);ctx.drawImage(v,0,0,w,h);ctx.restore();
-  const band=Math.round(h*0.075);
-  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,h-band,w,band);
-  ctx.fillStyle='#fff';ctx.font=`600 ${Math.round(band*0.42)}px system-ui,sans-serif`;ctx.textBaseline='middle';
-  ctx.fillText(stampTxt(cam.names,new Date()),Math.round(w*0.03),h-band/2,w*0.94);
-}
-function camCanvas(){
-  const v=document.getElementById('cam-video');
-  const vw=v.videoWidth||720,vh=v.videoHeight||960,sc=Math.min(1,720/vw);
-  const c=document.createElement('canvas');c.width=Math.round(vw*sc);c.height=Math.round(vh*sc);
-  return {v,c,ctx:c.getContext('2d')};
-}
-function camShot(){
-  if(!cam||!cam.stream||cam.state!=='live')return;
-  const {v,c,ctx}=camCanvas();
-  if(cam.mode==='photo'){
-    drawStamped(ctx,v,c.width,c.height);
-    cam.takenAt=new Date();
-    c.toBlob(b=>{if(!cam)return;cam.blob=b;cam.url=URL.createObjectURL(b);cam.state='review';renderCam()},'image/jpeg',0.78);
-    return;
-  }
-  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
-  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
-  if(!mime||!c.captureStream){cam.state='error';cam.err='Este celular no permite grabar video aquí. Usa la versión A (foto).';return renderCam()}
-  const chunks=[];
-  const rec=new MediaRecorder(c.captureStream(24),{mimeType:mime,videoBitsPerSecond:900000});
-  cam.rec=rec;cam.state='rec';cam.takenAt=new Date();
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{if(!cam)return;cancelAnimationFrame(cam.raf);cam.blob=new Blob(chunks,{type:mime.split(';')[0]});cam.url=URL.createObjectURL(cam.blob);cam.state='review';renderCam()};
-  const loop=()=>{drawStamped(ctx,v,c.width,c.height);cam.raf=requestAnimationFrame(loop)};loop();
-  rec.start(250);
-  const btn=camIn().querySelector('.shutter');if(btn)btn.disabled=true;
-  const cnt=document.getElementById('cam-count');let left=5;
-  const step=()=>{if(!cam||cam.rec!==rec)return;if(cnt){cnt.hidden=false;cnt.textContent=left}if(left--<=0){rec.stop();return}setTimeout(step,1000)};step();
-}
-async function camSend(){
-  if(!cam||!cam.blob)return;
-  const {k,list,blob}=cam, d=cam.takenAt||new Date();
-  const kind=cam.mode==='photo'?'photo':'video', ext=kind==='photo'?'jpg':(blob.type.includes('mp4')?'mp4':'webm');
-  const path=`${patientId||'demo'}/${k}/${gidOf(list[0].med)}-${list[0].i}-${d.getTime()}.${ext}`;
-  const at=`${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-  if(DEMO)demoBlobs[path]=cam.url;
-  else{try{await idb.put(path,{blob,type:blob.type||'image/jpeg',k})}catch(e){}}
-  saveDay(k,dd=>{dd.doses=dd.doses||{};list.forEach(s=>{const key=recKey(k,s.med,s.i);if(dd.doses[key])dd.doses[key].verif={kind,path,at,up:DEMO}})});
-  if(!DEMO)cam.url=null;
-  stopCam();
-  toast(kind==='photo'?'Foto guardada con tu toma':'Video guardado con tu toma');
-  uploadPending();
-}
-function camSkip(){
-  if(!cam)return;
-  const {k,list,state}=cam;
-  if(state!=='error')saveDay(k,dd=>{dd.doses=dd.doses||{};list.forEach(s=>{const key=recKey(k,s.med,s.i);if(dd.doses[key]&&!dd.doses[key].verif)dd.doses[key].verif={kind:'skipped',at:nowHHMM()}})});
-  stopCam();
-}
-// Muestra la foto o el video guardado dentro de la hoja de la toma.
-async function fillVerif(){
-  const box=document.querySelector('#sheet-in [data-vpath]');if(!box)return;
-  const path=box.dataset.vpath, video=/\.(webm|mp4)$/.test(path);
-  let url=demoBlobs[path]||null;
-  if(!url){try{const v=await idb.get(path);if(v&&v.blob)url=URL.createObjectURL(v.blob)}catch(e){}}
-  if(!url&&sb){const {data}=await sb.storage.from('verificaciones').createSignedUrl(path,3600);url=data&&data.signedUrl}
-  if(!box.isConnected)return;
-  box.innerHTML=url?(video?`<video src="${url}" controls loop muted playsinline></video>`:`<img src="${url}" alt="Verificación de la toma">`):'<p class="hint">No se pudo cargar. Revisa tu conexión.</p>';
 }
 
 /* ---------- panel del equipo ---------- */
@@ -1308,6 +1164,239 @@ function viewPanel(){
     <button class="btn ghost" data-act="panel-reload">Actualizar</button>
     ${TEAM&&installEvt?`<button class="btn primary" data-act="install">Instalar la app en este dispositivo</button>`:''}
     <p class="hint">Ordenados por quién necesita atención primero: tomas críticas atrasadas y alertas (fiebre, presión, síntomas de alarma), luego la adherencia más baja.</p>`;
+}
+/*<receta-parser>*/
+/* Lector de recetas impresas (formato MINSA/SIS): convierte el texto del OCR en filas de medicamento.
+   Tolera errores típicos del OCR (C/12 leído como "CM2", nombres con letras cambiadas). Nada se guarda sin revisión. */
+const RX_DRUGS=[['tacro','TACROLIMUS','Tacrolimus'],['myco','MICOFENOLATO','Micofenolato'],['myco','MICOFENOLICO','Micofenolato'],['pred','PREDNISONA','Prednisona'],['valg','VALGANCICLOVIR','Valganciclovir'],['cotri','SULFAMETOXAZOL','Cotrimoxazol (SMX/TMP)'],['cotri','TRIMETOPRIM','Cotrimoxazol (SMX/TMP)'],['cotri','COTRIMOXAZOL','Cotrimoxazol (SMX/TMP)'],['fluc','FLUCONAZOL','Fluconazol'],['amlo','AMLODIPIN','Amlodipino'],['folico','ACIDO FOLICO','Ácido fólico'],['mg','MAGNESIO','Magnesio'],['espiro','ESPIRONOLACTONA','Espironolactona'],['omep','OMEPRAZOL','Omeprazol'],['nist','NISTATINA','Nistatina'],['evero','EVEROLIMUS','Everolimus'],['ciclo','CICLOSPORINA','Ciclosporina'],['aza','AZATIOPRINA','Azatioprina'],['ator','ATORVASTATINA','Atorvastatina'],['calcitriol','CALCITRIOL','Calcitriol'],['calcio','CARBONATO DE CALCIO','Carbonato de calcio'],['bicar','BICARBONATO','Bicarbonato de sodio'],['furo','FUROSEMIDA','Furosemida'],['nife','NIFEDIPINO','Nifedipino'],['carve','CARVEDILOL','Carvedilol'],['enala','ENALAPRIL','Enalapril'],['losar','LOSARTAN','Losartán'],['metf','METFORMINA','Metformina'],['insul','INSULINA','Insulina'],['valaci','VALACICLOVIR','Valaciclovir'],['aciclo','ACICLOVIR','Aciclovir'],['inh','ISONIAZIDA','Isoniazida'],['b6','PIRIDOXINA','Piridoxina'],['alop','ALOPURINOL','Alopurinol'],['fe','SULFATO FERROSO','Sulfato ferroso'],['vitd','COLECALCIFEROL','Vitamina D'],['vitd','VITAMINA D','Vitamina D'],['eritro','ERITROPOYETINA','Eritropoyetina']];
+const rxNorm=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+// distancia de edición mínima de "pat" contra cualquier tramo de "txt" (búsqueda aproximada)
+function rxApprox(pat,txt){let prev=new Array(pat.length+1).fill(0).map((_,i)=>i),best=pat.length,bestEnd=-1;for(let j=1;j<=txt.length;j++){const cur=[0];for(let i=1;i<=pat.length;i++)cur[i]=Math.min(prev[i]+1,cur[i-1]+1,prev[i-1]+(pat[i-1]===txt[j-1]?0:1));if(cur[pat.length]<best){best=cur[pat.length];bestEnd=j}prev=cur}return{d:best,end:bestEnd}}
+function rxDrugIn(line){
+  const L=rxNorm(line).replace(/[^A-Z]/g,'');let best=null;
+  for(const [key,pat,label] of RX_DRUGS){const P=pat.replace(/ /g,'');const r=rxApprox(P,L);const tol=P.length<7?0:Math.max(1,Math.floor(P.length*0.25));const sc=P.length-r.d*2;if(r.d<=tol&&(!best||sc>best.score))best={key,label,score:sc,pat:P}}
+  return best;
+}
+const rxKeyOfName=n=>{const d=rxDrugIn(n);return d?d.key:rxNorm(n).replace(/[^A-Z]/g,'').slice(0,12)};
+function rxHours(tok){
+  const ds=(tok.match(/\d+/g)||[]).join('');
+  if(!ds)return null;const n=Number(ds);
+  if([4,6,8,12,24,48,72].includes(n)&&!(n===72&&ds.length>2))return n;
+  if(/2$/.test(ds))return 12;if(/24$/.test(ds)||/4$/.test(ds))return 24;if(/8$/.test(ds))return ds.length>1?48:8;if(/6$/.test(ds))return 6;
+  return null;
+}
+function rxInd(lineRaw){
+  const U=rxNorm(lineRaw);
+  const iu=U.search(/UNID|\bTA[BE8P]\b|TABLETA[S]?\s+CADA/);
+  const semanal=/SEMANAL/.test(U), unica=/UNICA\s*VEZ/.test(U), inter=/INTERDIARI/.test(U);
+  const hm=U.match(/(?:C\s*\S{0,3}?|CADA\s*)(\d[\dIl|]{0,3})\s*HORAS/)||U.match(/(\S{1,5})\s*HORAS/);
+  if(iu<0&&!hm&&!semanal)return null;
+  let qty=null;
+  if(iu>=0){
+    const pre=U.slice(Math.max(0,iu-16),iu);
+    if(/1\s*\/\s*2|MEDIA/.test(pre))qty=0.5;
+    else{const m=pre.match(/(\d+(?:[.,]\d+)?)\s*([\[|I]?)\s*$/);if(m)qty=m[2]?1:Number(m[1].replace(',','.'));else if(/[\[|I]\s*$/.test(pre))qty=1;
+      if(qty!=null&&qty>10)qty=null}
+  }
+  let every=semanal?168:inter?48:unica?24:(hm?rxHours(hm[1]):null);
+  const dm=U.match(/POR\s*(\d{1,3})\s*D/), days=dm?Number(dm[1]):null;
+  return {qty,every,days,weekly:semanal,once:unica};
+}
+function rxSteps(obs){
+  const U=rxNorm(obs), out=[];let m;const re=/(\d+(?:[.,]\d+)?)\s*(?:MG)?\s*X\s*(\d{1,3})\s*D/g;
+  while((m=re.exec(U))){let mg=Number(m[1].replace(',','.'));if(mg>60&&out.length&&mg/10<out[out.length-1].mg)mg=mg/10;out.push({mg,days:Number(m[2])})}
+  return out;
+}
+function parseReceta(text){
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const items=[];
+  lines.forEach((ln,i)=>{
+    const U=rxNorm(ln);
+    if(/^\W*OBS|OBS\s*:/.test(U)&&!/CITRATO|MAGNESIO/.test(U)){items.push({type:'obs',i,text:ln.replace(/^.*?OBS\s*:?/i,'').trim()});return}
+    const d=rxDrugIn(ln);
+    const ind=rxInd(ln);
+    if(d){
+      const after=U;const sm=after.match(/(\d+(?:[.,]\d+)?)\s*(MG|G|MCG|UG|ML)\b(?:\s*\+\s*(\d+(?:[.,]\d+)?)\s*MG)?/);
+      let strength=sm?(sm[3]?`${sm[1]}/${sm[3]} mg`:`${sm[1].replace(',','.')} ${sm[2].toLowerCase()}`):'';
+      const pm=U.match(/\((\d+(?:[.,]\d+)?)\s*MG\)/);if(pm)strength=`${pm[1].replace(',','.')} mg`;
+      // Nombres parecidos: decide la concentración (valganciclovir 450 mg; aciclovir 200/400/800; valaciclovir 500/1000)
+      if(['valg','aciclo','valaci'].includes(d.key)){const n=Number((strength.match(/[0-9.]+/)||[])[0]);if(n===450){d.key='valg';d.label='Valganciclovir'}else if(n===500||n===1000){d.key='valaci';d.label='Valaciclovir'}else if([200,400,800].includes(n)){d.key='aciclo';d.label='Aciclovir'}}
+      const unit=/CAPSUL/.test(U)?'cápsula':/SOBRE/.test(U)?'sobre':/AMPOLL|INYECT/.test(U)?'ampolla':/SOLUCION|JARABE|SUSPENS/.test(U)?'mL':'tableta';
+      items.push({type:'drug',i,key:d.key,name:d.label,strength,unit,ind:ind&&(ind.qty!=null||ind.every!=null||ind.days!=null)?ind:null,own:!!ind||/CADA|HORAS/.test(U),raw:ln});
+    }else if(ind&&(ind.every!=null||ind.days!=null))items.push({type:'ind',i,ind,raw:ln});
+  });
+  const drugs=items.filter(x=>x.type==='drug'), orphans=items.filter(x=>x.type==='ind');
+  drugs.forEach(d=>{if(!d.ind&&d.own)d.ind=rxInd(d.raw)||{qty:null,every:null,days:null}});
+  drugs.filter(d=>!d.ind&&!d.own).forEach(d=>{let bi=-1,bd=9;orphans.forEach((o,k)=>{if(o.used)return;const dist=Math.abs(o.i-d.i);if(dist<=2&&dist<bd){bd=dist;bi=k}});if(bi>=0){d.ind=orphans[bi].ind;orphans[bi].used=true}});
+  const rows=drugs.map(d=>({...d}));
+  orphans.filter(o=>!o.used).forEach(o=>rows.push({type:'drug',i:o.i,key:null,name:'',strength:'',unit:'tableta',ind:o.ind,raw:o.raw}));
+  rows.sort((a,b)=>a.i-b.i);
+  items.filter(x=>x.type==='obs').forEach(o=>{let best=null;rows.forEach(r=>{if(r.i<o.i&&(!best||r.i>best.i))best=r});if(best)best.obs=(best.obs?best.obs+' · ':'')+o.text});
+  rows.forEach(r=>{r.steps=r.obs?rxSteps(r.obs):[]});
+  // fila sin nombre con pasos de dosis: es del mismo medicamento que otra fila con pasos (p. ej. prednisona de 5 y de 20 mg)
+  rows.filter(r=>!r.key&&r.steps.length).forEach(r=>{const tw=rows.find(x=>x.key&&x!==r&&x.obs);if(tw){r.key=tw.key;r.name=tw.name;r.guessed=true}});
+  return rows;
+}
+/*</receta-parser>*/
+/* ---------- actualizar el plan con la foto de la receta (OCR dentro del celular, la foto no sale del equipo) ---------- */
+let ocrWorker=null, rcp=null;
+const RX_LEVEL=k=>['tacro','myco','pred','evero','ciclo','aza'].includes(k)?'critical':['valg','cotri','fluc','nist','valaci','aciclo','inh'].includes(k)?'prophylactic':'flexible';
+function loadScriptOnce(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('net'));document.head.appendChild(el)})}
+async function ocrWorkerGet(progress){
+  if(ocrWorker)return ocrWorker;
+  const base=new URL(TEAM?'../ocr/':'ocr/',location.href).href;
+  if(!window.Tesseract)await loadScriptOnce(base+'tesseract.min.js');
+  ocrWorker=await window.Tesseract.createWorker('spa',1,{workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',workerBlobURL:false,gzip:true,logger:m=>{try{progress&&progress(m)}catch(e){}}});
+  await ocrWorker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return ocrWorker;
+}
+async function ocrCanvas(file,maxSide){
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const sc=Math.min(1,maxSide/Math.max(bmp.width,bmp.height)), w=Math.round(bmp.width*sc), h=Math.round(bmp.height*sc);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.filter='grayscale(1)';x.drawImage(bmp,0,0,w,h);
+  // Fondo (iluminación) estimado reduciendo la foto a 1/32 y ampliándola: sin bordes oscuros como el desenfoque.
+  const sw=Math.max(8,Math.round(w/32)), sh=Math.max(8,Math.round(h/32));
+  const sm=document.createElement('canvas');sm.width=sw;sm.height=sh;const smx=sm.getContext('2d');smx.imageSmoothingQuality='high';smx.filter='grayscale(1)';smx.drawImage(bmp,0,0,sw,sh);
+  const bc=document.createElement('canvas');bc.width=w;bc.height=h;const bx=bc.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(sm,0,0,w,h);
+  const a=x.getImageData(0,0,w,h), b=bx.getImageData(0,0,w,h);
+  for(let i=0;i<a.data.length;i+=4){const v=Math.min(255,a.data[i]/(b.data[i]+1)*235);a.data[i]=a.data[i+1]=a.data[i+2]=v}
+  x.putImageData(a,0,0);bmp.close&&bmp.close();return c;
+}
+function rotCanvas(c,deg){if(!deg)return c;const r=document.createElement('canvas'), q=deg%180!==0;r.width=q?c.height:c.width;r.height=q?c.width:c.height;const x=r.getContext('2d');x.translate(r.width/2,r.height/2);x.rotate(deg*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return r}
+const rxKeywords=t=>(rxNorm(t).match(/UNID|HORAS|TABLETA|ORAL|\bMG\b|DIA/g)||[]).length;
+async function readReceta(file){
+  const step=(t,pct)=>{const el=document.getElementById('rx-prog');if(el)el.innerHTML=`<p class="sub">${t}</p><div class="bar"><i style="width:${pct}%"></i></div>`};
+  step('Preparando el lector (la primera vez se descarga, unos 6 MB)…',5);
+  const w=await ocrWorkerGet(m=>{if(m.status&&/load/.test(m.status))step('Preparando el lector (la primera vez se descarga, unos 6 MB)…',5+Math.round((m.progress||0)*20))});
+  step('Buscando hacia dónde está la hoja…',30);
+  const small=await ocrCanvas(file,1300);let best={deg:0,k:-1};
+  for(const deg of [0,90,270,180]){const {data}=await w.recognize(rotCanvas(small,deg));const k=rxKeywords(data.text);if(k>best.k)best={deg,k};if(k>=8)break}
+  step('Leyendo la receta…',60);
+  const big=rotCanvas(await ocrCanvas(file,3300),best.deg);
+  const {data}=await w.recognize(big);
+  step('Listo',100);
+  return {text:data.text,keywords:rxKeywords(data.text)};
+}
+function rxTimes(perDay,every,m){
+  if(m&&m.times.length===perDay)return m.times.slice();
+  const base=m?toMin(m.times[0]):perDay===1?9*60:8*60, step=every&&every<=24?every*60:1440;
+  return Array.from({length:perDay},(_,i)=>fromMin(base+i*step)).sort((a,b)=>toMin(a)-toMin(b));
+}
+function buildReview(rows){
+  const eff=todayKey(), cur=gids().map(g=>versionOn(g,eff)||(allV().filter(v=>gidOf(v)===g&&(v.from||'')>eff).sort(byFrom)[0])).filter(Boolean);
+  const byKey={};rows.forEach(r=>{const k=r.key||(r.steps&&r.steps.length?'?bajada':('?'+r.i));(byKey[k]=byKey[k]||[]).push(r)});
+  const items=[];
+  for(const [k,rs] of Object.entries(byKey)){
+    const m=k[0]==='?'?null:cur.find(v=>rxKeyOfName(v.name)===k);
+    const name=rs[0].name||'', unit=rs.find(r=>r.unit)?.unit||'tableta';
+    const strengths=rs.map(r=>parseStrength(r.strength)).filter(Boolean);
+    if(rs.some(r=>r.steps&&r.steps.length)){
+      const steps=[];rs.slice().sort((a,b)=>(b.ind&&b.ind.once?1:0)-(a.ind&&a.ind.once?1:0)).forEach(r=>{if(r.steps.length)steps.push(...r.steps);else if(r.ind&&r.ind.days){const st=parseStrength(r.strength);if(st&&r.ind.qty)steps.push({mg:st*r.ind.qty,days:r.ind.days})}});
+      const uniq=steps.filter((x,i)=>!i||x.mg!==steps[i-1].mg);
+      const tabs=strengths.length?strengths:[5];
+      items.push({kind:'taper',key:k,name:name||(m&&m.name)||'',m,unit,times:m?m.times.slice(0,1):['09:00'],steps:uniq.map(x=>{const tab=tabs.slice().sort((a,b)=>b-a).find(t=>x.mg%t===0)||Math.min(...tabs);return {mg:x.mg,days:x.days,tab}}),apply:true,obs:rs.map(r=>r.obs).filter(Boolean).join(' · ')});
+      continue;
+    }
+    const r=rs[0], ind=r.ind||{}, every=ind.weekly?168:ind.every||null, perDay=every&&every<24?Math.round(24/every):1;
+    const it={kind:'med',key:k,name:name||(m&&m.name)||'',m,strength:r.strength||(m&&m.strength)||'',unit,qty:ind.qty??(m&&m.qty)??null,every,times:rxTimes(perDay,every,m&&(every===168?((m.freq||{}).t==='w'?m:null):m)),days:ind.days||null,until:false,raw:r.raw,obs:r.obs||'',unknown:!r.key};
+    const same=m&&(parseStrength(m.strength)||null)===(parseStrength(it.strength)||null)&&Number(m.qty)===Number(it.qty)&&m.times.length===it.times.length&&((every===168)===((m.freq||{}).t==='w'))&&((every===48)===((m.freq||{}).t==='alt'));
+    it.status=it.unknown?'unknown':!m?'new':same?'same':'change';it.apply=it.status!=='same'&&!it.unknown&&it.qty!=null&&!!it.every;
+    items.push(it);
+  }
+  const keys=new Set(items.map(x=>x.key));
+  const missing=cur.filter(v=>!keys.has(rxKeyOfName(v.name))).map(v=>({gid:gidOf(v),name:v.name,stop:false}));
+  return {eff,items,missing};
+}
+function rxItemHTML(it,i){
+  const flag={same:['ok','Igual'],change:['warn','Cambia'],new:['due','Nuevo'],unknown:['bad','Revisar nombre']}[it.status]||['warn','Bajada de dosis'];
+  const freqSel=`<select data-rx="every" data-i="${i}">${[[24,'Cada 24 h'],[12,'Cada 12 h'],[8,'Cada 8 h'],[6,'Cada 6 h'],[48,'Interdiario'],[168,'1 vez por semana']].map(([v,l])=>`<option value="${v}"${it.every===v?' selected':''}>${l}</option>`).join('')}${it.every?'':'<option value="" selected>¿Cada cuánto?</option>'}</select>`;
+  const nameSel=()=>`<select data-rx="name" data-i="${i}"><option value="">¿Qué medicamento es?</option>${[...new Set([...gids().map(g=>latestV(g).name),...RX_DRUGS.map(d=>d[2])])].map(n=>`<option${it.name===n?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  if(it.kind==='taper')return `<div class="rcard warn"><div class="rh"><label class="checkrow"><input type="checkbox" data-rx="apply" data-i="${i}"${it.apply?' checked':''}>${it.name?`<b>${esc(it.name)}</b>`:nameSel()}</label><span class="chip warn">Bajada de dosis</span></div>
+    ${it.obs?`<p class="med-note">Receta: ${esc(it.obs)}</p>`:''}
+    <div class="steps">${it.steps.map((st,j)=>`<div class="srow"><span class="num">${j+1}</span><label>Dosis <input data-rx="smg" data-i="${i}" data-j="${j}" inputmode="decimal" value="${st.mg}"> mg</label><label>por <input data-rx="sdays" data-i="${i}" data-j="${j}" inputmode="numeric" value="${st.days}"> días</label><label>tabletas de <input data-rx="stab" data-i="${i}" data-j="${j}" inputmode="decimal" value="${st.tab}"> mg</label></div>`).join('')}</div>
+    <div class="row2"><button type="button" class="btn small ghost" data-act="rx-step-add" data-i="${i}">+ Paso</button><button type="button" class="btn small ghost" data-act="rx-step-del" data-i="${i}">− Último paso</button></div>
+    <label class="fl">Hora <input data-rx="times" data-i="${i}" value="${esc(it.times.join(', '))}"></label>
+    <p class="hint">El último paso queda hasta que te indiquen otra dosis.</p></div>`;
+  const before=it.m?`${esc(doseText(it.m,todayKey()))} · ${esc(it.m.times.join(', '))}`:'';
+  return `<div class="rcard ${flag[0]}"><div class="rh"><label class="checkrow"><input type="checkbox" data-rx="apply" data-i="${i}"${it.apply?' checked':''}>${it.unknown?nameSel():`<b>${esc(it.name)}</b>`}</label><span class="chip ${flag[0]}">${flag[1]}</span></div>
+    ${before?`<p class="med-note">Antes: ${before}</p>`:''}
+    <div class="rgrid">
+      <label class="fl">Concentración <input data-rx="strength" data-i="${i}" value="${esc(it.strength)}"></label>
+      <label class="fl">Cantidad por toma <input data-rx="qty" data-i="${i}" inputmode="decimal" value="${it.qty??''}" placeholder="?"></label>
+      <label class="fl">Frecuencia ${freqSel}</label>
+      <label class="fl">Horas <input data-rx="times" data-i="${i}" value="${esc(it.times.join(', '))}"></label>
+    </div>
+    ${it.days?`<label class="checkrow"><input type="checkbox" data-rx="until" data-i="${i}"${it.until?' checked':''}> Terminar después de ${it.days} días (según la receta)</label>`:''}
+    ${it.obs?`<p class="med-note">Receta: ${esc(it.obs)}</p>`:''}</div>`;
+}
+function rxHTML(){
+  if(!rcp)return '';
+  const head=`<div class="grab"></div><div class="sheet-h"><div><div class="eyebrow">${mode==='view'?esc(patientName):'Mi plan'}</div><h3 id="sheet-title">Receta con foto</h3></div><button class="x" data-act="close" aria-label="Cerrar">${I.x}</button></div>`;
+  if(rcp.state==='reading')return head+`<div class="card"><div id="rx-prog"><p class="sub">Empezando…</p></div>${rcp.img?`<img class="rximg" src="${rcp.img}" alt="Foto de la receta">`:''}</div>`;
+  if(rcp.state==='error')return head+`<div class="note bad">${I.alert}<div>${esc(rcp.err)}</div></div><button class="btn" data-act="rx-photo">Probar con otra foto</button>`;
+  const R=rcp.review;
+  return head+`<p class="sub">Revisa cada fila contra tu receta. <b>Nada cambia hasta que toques Guardar.</b> Corrige lo que se haya leído mal.</p>
+    ${rcp.img?`<details class="rxd"><summary>Ver la foto</summary><img class="rximg" src="${rcp.img}" alt="Foto de la receta"></details>`:''}
+    <label class="fl">Los cambios empiezan el <input type="date" data-rx="eff" value="${R.eff}"></label>
+    <div class="rlist">${R.items.map(rxItemHTML).join('')||'<p class="empty-s">No se encontraron medicamentos. Prueba con una foto más nítida y derecha.</p>'}</div>
+    ${R.missing.length?`<div class="sec"><h2>No aparecen en esta receta</h2><p class="hint">Si ya no los tomas, márcalos para suspenderlos.</p>${R.missing.map((x,j)=>`<label class="checkrow"><input type="checkbox" data-rx="stop" data-j="${j}"${x.stop?' checked':''}> Suspender ${esc(x.name)}</label>`).join('')}</div>`:''}
+    <details class="rxd"><summary>Ver el texto leído</summary><pre class="wmsg">${esc(rcp.text)}</pre></details>
+    <p class="err" id="rx-err" hidden></p>
+    <button class="btn primary" data-act="rx-save">Guardar cambios</button>
+    <button class="btn ghost" data-act="close">Cancelar</button>`;
+}
+function rxPick(){let el=document.getElementById('rx-file');if(!el){el=document.createElement('input');el.type='file';el.accept='image/*';el.id='rx-file';el.hidden=true;document.body.appendChild(el);el.addEventListener('change',()=>{const f=el.files&&el.files[0];el.value='';if(f)rxStart(f)})}el.click()}
+async function rxStart(file){
+  if(rcp&&rcp.img)URL.revokeObjectURL(rcp.img);
+  rcp={state:'reading',img:URL.createObjectURL(file)};openSheet(rxHTML());
+  try{
+    const r=await readReceta(file);
+    if(r.keywords<4){rcp.state='error';rcp.err='No se pudo leer la receta. Toma la foto de frente, con buena luz, sin sombra y que se vea toda la tabla.';return sheetIn.innerHTML=rxHTML()}
+    rcp.text=r.text;rcp.review=buildReview(parseReceta(r.text));rcp.state='review';
+  }catch(e){console.warn('ocr',e);rcp.state='error';rcp.err=/net/.test(e&&e.message)?'No se pudo descargar el lector de recetas. Conéctate a internet la primera vez y vuelve a intentar.':'No se pudo leer la foto. Prueba con otra.'}
+  if(sheet.open)sheetIn.innerHTML=rxHTML();
+}
+function rxSave(){
+  const R=rcp.review, eff=okDay(R.eff)||todayKey(), errs=[];
+  const sel=R.items.filter(x=>x.apply);
+  for(const it of sel){
+    if(!it.name)errs.push('Elige el nombre de la fila "Revisar nombre".');
+    if(it.kind==='taper'){if(!it.steps.length||it.steps.some(s=>!(s.mg>0&&s.days>0&&s.tab>0)))errs.push(`Revisa los pasos de ${it.name}.`)}
+    else{if(!(Number(it.qty)>0))errs.push(`Escribe la cantidad por toma de ${it.name}.`);if(!it.every)errs.push(`Elige cada cuánto toma ${it.name}.`)}
+    if(!it.times.length||it.times.some(t=>!RX_HM.test(t)))errs.push(`Revisa las horas de ${it.name} (por ejemplo 08:00, 20:00).`);
+  }
+  if(errs.length)return showErr('rx-err',errs[0]);
+  if(!sel.length&&!R.missing.some(x=>x.stop))return showErr('rx-err','No marcaste ningún cambio.');
+  const dPlus=(k,n)=>dkey(addDays(parseKey(k),n));
+  pendingReason=`Receta leída con foto (${fmtShort(todayKey())})`;
+  savePlan(p=>{
+    const setUntil=(gid,from,until)=>{const v=p.meds.find(x=>gidOf(x)===gid&&x.from===from)||pickV(p.meds,gid,from);if(v)v.until=until};
+    const freqOf=(it,m)=>it.every===168?{t:'w',dow:m&&(m.freq||{}).t==='w'?Number(m.freq.dow):parseKey(eff).getDay()}:it.every===48?{t:'alt',start:eff}:{t:'d'};
+    sel.forEach((it,n)=>{
+      const lv=RX_LEVEL(it.key), m=it.m||p.meds.filter(v=>v.name===it.name).sort(byFrom).pop()||null;
+      let gid=m?gidOf(m):null;
+      if(it.kind==='taper'){
+        let from=eff;
+        it.steps.forEach((st,j)=>{
+          const patch={strength:`${fmtNum(st.tab)} mg`,unit:'tableta',qty:Math.round(st.mg/st.tab*100)/100,times:it.times,taper:null,freq:{t:'d'},note:`${fmtNum(st.mg)} mg por ${st.days} días`+(j===it.steps.length-1?' · después confirma tu dosis con tu médico':'')};
+          if(!gid){gid='m'+Date.now().toString(36)+n;p.meds.push({id:gid,gid,from,name:it.name,type:'Otro',strict:lv==='critical',level:lv,tol:LEVELS[lv].tol,win:null,...patch})}
+          else applyChange(p.meds,gid,from,patch);
+          const next=dPlus(from,st.days);
+          if(j<it.steps.length-1)setUntil(gid,from,dPlus(next,-1));
+          from=next;
+        });
+        return;
+      }
+      const patch={strength:it.strength,unit:it.unit,qty:Number(it.qty),times:it.times.slice().sort((a,b)=>toMin(a)-toMin(b)),freq:freqOf(it,m),taper:null};
+      if(!gid){gid='m'+Date.now().toString(36)+n;p.meds.push({id:gid,gid,from:eff,name:it.name,type:'Otro',note:'',strict:lv==='critical',level:lv,tol:LEVELS[lv].tol,win:null,...patch})}
+      else applyChange(p.meds,gid,eff,patch);
+      if(it.until&&it.days)setUntil(gid,eff,dPlus(eff,it.days-1));
+    });
+    R.missing.filter(x=>x.stop).forEach(x=>{const v=pickV(p.meds,x.gid,eff);if(!v)return;if((v.from||'')>=eff)p.meds=p.meds.filter(y=>y!==v);else v.until=dPlus(eff,-1)});
+  });
+  pendingReason=null;
+  if(rcp.img)URL.revokeObjectURL(rcp.img);rcp=null;
+  sheet.close();toast('Plan actualizado con tu receta. Revisa tu horario en Hoy.');
 }
 /* ---------- dashboard de PC ---------- */
 const WIDE=matchMedia('(min-width:1100px)');
@@ -1387,6 +1476,7 @@ function sideHTML(){
   return `<div class="brand"><img src="icon-192.png" alt=""><div>Mi Cuaderno Tx<small>Equipo de trasplante</small></div></div>
     <button class="nav" data-act="panel"${!inView?' aria-current="page"':''}>${I.list}Pacientes</button>
     ${inView?`<div class="pbox"><span class="sub2">Paciente abierto</span><b>${esc(patientName)}</b>${canEditPlan?`<button class="btn small primary" data-act="plan" style="margin-top:10px">${I.list} Editar plan</button>`:'<span class="sub2" style="margin-top:6px">Solo lectura</span>'}</div>`:''}
+    ${staffRole==='admin'||staffRole==='doctor'?`<button class="nav" data-act="patients-admin">${I.plus}Pacientes</button>`:''}
     ${staffRole==='admin'?`<button class="nav" data-act="staff">${I.steth}Personal</button>`:''}
     <button class="nav" data-act="acct">${I.bell}Cuenta y apariencia</button>
     <div class="who"><b>${esc(staffName||'')}</b>${RL[staffRole]||''}</div>`;
@@ -1440,7 +1530,6 @@ function auditText(e){
     if(A.lab_date!==B.lab_date)ch.push(A.lab_date?`dosaje de tacrolimus el ${fmtShort(A.lab_date)}`:'sin fecha de dosaje');
     if(A.tx_date!==B.tx_date)ch.push(`fecha del trasplante ${A.tx_date?fmtShort(A.tx_date):'—'}`);
     if(String(A.water_goal)!==String(B.water_goal))ch.push(`meta de agua ${fmtL(B.water_goal||0)} → ${fmtL(A.water_goal||0)}`);
-    if(JSON.stringify(A.verify)!==JSON.stringify(B.verify))ch.push('verificación de tomas cambiada');
     if(A.lab_tentative!==B.lab_tentative)ch.push(A.lab_tentative?'dosaje por confirmar':'dosaje confirmado');
     return ch.join('; ')||'datos del paciente actualizados';
   }
@@ -1462,7 +1551,38 @@ async function fillAudit(){
 }
 
 /* ---------- personal (solo admin) y cuenta ---------- */
-let staffList=null;
+let staffList=null, pendingList=null, pwShown=null, ptCreated=null;
+const APK_URL=()=>CFG.siteUrl+'MiCuadernoTx.apk', GUIDE_URL=()=>CFG.siteUrl+'guia/';
+const pwNote=()=>pwShown?`<div class="note info">${I.check}<div><b>Nueva contraseña temporal para ${esc(pwShown.name||'la cuenta')}:</b> <b class="num">${esc(pwShown.pass)}</b><br>Pásasela en persona o por WhatsApp; puede cambiarla en Cuenta.</div></div>`:'';
+const welcomeMsg=c=>`Hola ${c.name}, esta es tu cuenta de Mi Cuaderno Tx (Unidad de Trasplante Renal).\nCorreo: ${c.email}\nContraseña temporal: ${c.pass}\n1) Instala la app: ${APK_URL()}\n2) Guía paso a paso: ${GUIDE_URL()}\nCambia tu contraseña en Mi plan → Cuenta.`;
+async function openPatientsAdmin(){
+  pwShown=null;ptCreated=null;openSheet(patientsAdminHTML());
+  try{const {data,error}=await sb.rpc('staff_pending_patients');if(error)throw error;pendingList=data||[]}catch(e){pendingList=[]}
+  if(sheet.open&&document.getElementById('pt-form'))sheetIn.innerHTML=patientsAdminHTML();
+}
+function patientsAdminHTML(){
+  const isAdmin=staffRole==='admin';
+  return `<div class="grab"></div><div class="sheet-h"><div><div class="eyebrow">Unidad de trasplante</div><h3 id="sheet-title">Pacientes</h3></div><button class="x" data-act="close" aria-label="Cerrar">${I.x}</button></div>
+  ${ptCreated?`<div class="note info">${I.check}<div><b>Cuenta lista y dada de alta.</b> Mándale este mensaje:<pre class="wmsg">${esc(welcomeMsg(ptCreated))}</pre><button class="btn small primary" data-act="pt-copy">Copiar mensaje</button></div></div>`:''}
+  ${pwNote()}
+  <form id="pt-form" class="card" novalidate>
+    <h2>Crear cuenta de paciente</h2>
+    <p class="sub">La cuenta queda aceptada y aparece en el panel. Si el correo ya tiene cuenta, solo se acepta.</p>
+    <div class="fgrid">
+      <div class="field full"><label for="pt-name">Nombre</label><input id="pt-name" autocomplete="off" placeholder="Ej. Ana Pérez"></div>
+      <div class="field full"><label for="pt-email">Correo</label><input id="pt-email" type="email" inputmode="email" autocapitalize="none" autocomplete="off"></div>
+      <div class="field"><label for="pt-tx">Fecha del trasplante</label><input id="pt-tx" type="date" max="${todayKey()}"></div>
+      <div class="field"><label for="pt-pass">Contraseña temporal</label><input id="pt-pass" autocomplete="off" value="${genPass()}"></div>
+    </div>
+    <p class="err" id="pt-err" hidden></p>
+    <button class="btn primary" type="submit">Crear y aceptar</button>
+  </form>
+  <div class="sec"><h2>Esperando aprobación</h2>
+    ${pendingList==null?'<p class="hint">Cargando…</p>':pendingList.length?`<div class="plist">${pendingList.map(x=>`<div class="pitem"><div style="min-width:0"><b>${esc(x.name||'Sin nombre')}</b><div class="med-note">${esc(x.email||'')} · ${x.desde?fmtShort(dkey(new Date(x.desde))):''}</div></div><button class="btn small" data-act="pt-enroll" data-id="${esc(x.id)}">Aceptar</button></div>`).join('')}</div>`:'<p class="empty-s">Nadie esperando.</p>'}
+    <p class="hint">Acepta solo a pacientes de la unidad que reconozcas.</p>
+  </div>
+  ${isAdmin&&panelRows&&panelRows.length?`<div class="sec"><h2>Olvidó su contraseña</h2><div class="plist">${panelRows.filter(r=>r.id!==session.user.id).map(r=>`<div class="pitem"><b>${esc(r.name)}</b><button class="btn small ghost" data-act="pw-reset" data-id="${esc(r.id)}" data-name="${esc(r.name)}">Nueva contraseña</button></div>`).join('')||'<p class="empty-s">Sin otros pacientes.</p>'}</div></div>`:''}`;
+}
 async function openStaff(){
   openSheet(staffHTML());
   const {data}=await sb.from('staff').select('*').order('created_at');staffList=data||[];
@@ -1471,7 +1591,7 @@ async function openStaff(){
 function staffHTML(created){
   const RL={admin:'Admin',doctor:'Médico/a',nurse:'Licenciada'};
   return `<div class="grab"></div><div class="sheet-h"><div><div class="eyebrow">Admin</div><h3 id="sheet-title">Personal de la unidad</h3></div><button class="x" data-act="close" aria-label="Cerrar">${I.x}</button></div>
-  ${staffList?`<div class="plist">${staffList.map(x=>`<div class="pitem"><div style="min-width:0"><b>${esc(x.display_name||'Sin nombre')}</b><div class="med-note">${RL[x.role]||x.role}${x.active?'':' · desactivado'}</div></div>${x.user_id===session.user.id?'<span class="lab">Tú</span>':`<button class="btn small ${x.active?'ghost danger':''}" data-act="staff-toggle" data-id="${x.user_id}" data-on="${x.active?0:1}">${x.active?'Desactivar':'Activar'}</button>`}</div>`).join('')}</div>`:'<p class="hint">Cargando…</p>'}
+  ${staffList?`<div class="plist">${staffList.map(x=>`<div class="pitem"><div style="min-width:0"><b>${esc(x.display_name||'Sin nombre')}</b><div class="med-note">${RL[x.role]||x.role}${x.active?'':' · desactivado'}</div></div>${x.user_id===session.user.id?'<span class="lab">Tú</span>':`<div class="topbtns">${x.role!=='admin'?`<button class="btn small ghost" data-act="pw-reset" data-id="${x.user_id}" data-name="${esc(x.display_name||'')}">Contraseña</button>`:''}<button class="btn small ${x.active?'ghost danger':''}" data-act="staff-toggle" data-id="${x.user_id}" data-on="${x.active?0:1}">${x.active?'Desactivar':'Activar'}</button></div>`}</div>`).join('')}</div>${pwNote()}`:'<p class="hint">Cargando…</p>'}
   ${created?`<div class="note info">${I.check}<div><b>Cuenta creada.</b> Pásale a la persona su correo <b>${esc(created.email)}</b> y la contraseña temporal <b class="num">${esc(created.pass)}</b>. Entra en <b>${esc(CFG.siteUrl+'equipo/')}</b> (computadora o celular) y puede cambiarla en Cuenta.</div></div>`:''}
   <form id="staff-form" class="card" novalidate>
     <h2>Agregar persona</h2>
@@ -1497,7 +1617,7 @@ function demoState(){
     {id:'pred',name:'Prednisona',strength:'',unit:'tableta',qty:null,type:'Corticoide',times:['09:00'],freq:{t:'d'},note:'Con el desayuno',strict:false,taper:{date:dkey(t0),mg:20,n:2,step:5,every:5,min:null},from:k0}];
   const days={};
   for(let i=6;i>=1;i--){const k=dkey(addDays(t0,-i));days[k]={doses:{'tacro#0':{s:'taken',at:'08:05'},'tacro#1':{s:'taken',at:'20:02'},'myco#0':{s:'taken',at:'10:00'},'myco#1':{s:'taken',at:'22:10'},'pred#0':{s:'taken',at:'09:15'}},ctrl:[{id:'c'+i,t:'07:30',pas:125+i,pad:80}],peso:72+i*0.2,labs:{crea:1.2+i*0.3,hb:9+i*0.1}}}
-  return {plan:{txDate:dkey(addDays(t0,-20)),labDate:'',labTentative:false,base:dkey(t0),verify:{mode:'photo',scope:'strict'},meds},days};
+  return {plan:{txDate:dkey(addDays(t0,-20)),labDate:'',labTentative:false,base:dkey(t0),verify:{mode:'off',scope:'strict'},meds},days};
 }
 
 /* ---------- vistas ---------- */
@@ -1507,7 +1627,7 @@ function renderTop(){
   const who=(role==='clinician'||mode==='view')&&patientName?`<span class="pill-ro">${esc(patientName)}</span>`:'';
   const RL={admin:'Admin',doctor:'Médico/a',nurse:'Licenciada'};
   let btn='';
-  if(phase==='panel')btn=`<div class="topbtns">${staffRole==='admin'?`<button class="btn small" data-act="staff">Personal</button>`:''}${hasOwn?`<button class="btn small" data-act="own">Mi cuaderno</button>`:''}<button class="btn small" data-act="acct">Cuenta</button></div>`;
+  if(phase==='panel')btn=`<div class="topbtns">${staffRole==='admin'||staffRole==='doctor'?`<button class="btn small" data-act="patients-admin">Pacientes</button>`:''}${staffRole==='admin'?`<button class="btn small" data-act="staff">Personal</button>`:''}${hasOwn?`<button class="btn small" data-act="own">Mi cuaderno</button>`:''}<button class="btn small" data-act="acct">Cuenta</button></div>`;
   else if(phase==='ready'&&mode==='view')btn=`<div class="topbtns"><button class="btn small" data-act="panel">← Panel</button>${canEditPlan?`<button class="btn small" data-act="plan">${I.list} Plan</button>`:''}</div>`;
   else if(phase==='ready')btn=`<div class="topbtns">${staffRole?`<button class="btn small" data-act="panel">Panel</button>`:''}${canWrite?`<button class="btn small" data-act="plan">${I.list} Mi plan</button>`:role==='clinician'?`<button class="btn small" data-act="acct">Cuenta</button>`:''}</div>`;
   if(phase==='panel'){document.getElementById('top').innerHTML=`<div><div class="eyebrow"><span>${fmtDate(new Date())}</span><span class="pill-ro">${RL[staffRole]||''}</span></div><h1>Panel <small>del equipo</small></h1></div>${btn}`;return}
@@ -1526,7 +1646,7 @@ function viewAuth(){
     <p class="err" id="a-err" hidden></p>
     ${authMsg?`<div class="note info">${I.bell}<div>${authMsg}</div></div>`:''}
     <button class="btn primary" type="submit">Entrar</button>
-    <button type="button" class="btn ghost" data-act="auth-forgot">Olvidé mi contraseña</button>
+    <p class="hint">¿Olvidaste tu contraseña? Pídele al administrador una nueva.</p>
   </form>
   <p class="hint">Solo para médicos, licenciadas y administradores de la unidad de trasplante. Las cuentas las crea el administrador. Los pacientes usan la app Mi Cuaderno Tx.</p>`;
   const up=authMode==='up';
@@ -1540,7 +1660,7 @@ function viewAuth(){
     <p class="err" id="a-err" hidden></p>
     ${authMsg?`<div class="note info">${I.bell}<div>${authMsg}</div></div>`:''}
     <button class="btn primary" type="submit">${up?'Crear cuenta':'Entrar'}</button>
-    <div class="row2"><button type="button" class="btn ghost" data-act="auth-mode">${up?'Ya tengo cuenta':'Crear una cuenta'}</button>${up?'':`<button type="button" class="btn ghost" data-act="auth-forgot">Olvidé mi contraseña</button>`}</div>
+    <p class="hint">¿No tienes cuenta o olvidaste tu contraseña? Pídela a tu unidad de trasplante: te dan una contraseña temporal.</p>
   </form>
   <p class="hint">Mi Cuaderno Tx registra y recuerda tus medicamentos. No da indicaciones médicas: las dosis las define tu equipo de trasplante.</p>`;
 }
@@ -1554,6 +1674,24 @@ function viewPick(){
     ${patients.length?`<div class="plist">${patients.map(p=>`<div class="pitem"><b>${esc(p.name)}</b><button class="btn small" data-act="pick" data-id="${p.id}">Ver</button></div>`).join('')}</div>`
       :`<p class="sub">Todavía ningún paciente te dio acceso. Pídele que te agregue desde su app con tu correo: <b>${esc(session&&session.user.email||'')}</b>.</p><button class="btn" data-act="reload-pick">Volver a revisar</button>`}
     <button class="btn ghost" data-act="logout">Cerrar sesión</button></div>`;
+}
+const CONSENT_V='2026-12';
+const needsConsent=()=>!DEMO&&!TEAM&&mode==='patient'&&canWrite&&S.plan&&!S.plan.consentAt&&!LS.get('mct-consent-'+patientId);
+function viewConsent(){
+  return `<div class="card consent"><h2>Antes de empezar: tus datos</h2>
+    <p class="sub">Mi Cuaderno Tx guarda datos de tu salud. Léelo con calma; puedes preguntar a tu unidad cualquier duda.</p>
+    <ul class="ticks">
+      <li><b>Qué se guarda:</b> tus medicamentos y horarios, las tomas que registras, peso, presión, temperatura, balance de líquidos, síntomas y resultados de análisis.</li>
+      <li><b>Quién lo ve:</b> tú y el personal de tu unidad de trasplante (médicos, licenciadas y administración), solo con su cuenta personal. Cada cambio en tus recetas queda registrado con quién lo hizo.</li>
+      <li><b>Para qué:</b> recordarte tus tomas y que tu equipo siga tu tratamiento. La app no da indicaciones médicas.</li>
+      <li><b>Dónde:</b> en servidores en la nube (Supabase), con conexión cifrada y acceso protegido por contraseña.</li>
+      <li><b>Tus derechos:</b> puedes pedir ver, corregir o borrar tus datos, oponerte a su uso o retirar este consentimiento cuando quieras, pidiéndolo a tu unidad. Así lo establece la Ley N.° 29733, Ley de Protección de Datos Personales, y su reglamento.</li>
+    </ul>
+    <label class="checkrow"><input type="checkbox" id="c-ok"> Leí lo anterior y autorizo el uso de mis datos de salud para el seguimiento de mi tratamiento.</label>
+    <p class="err" id="c-err" hidden></p>
+    <button class="btn primary" data-act="consent-ok">Aceptar y continuar</button>
+    <button class="btn ghost" data-act="logout">No acepto · cerrar sesión</button>
+  </div>`;
 }
 function viewNoAccess(){
   return `<div class="card"><h2>Esta app es solo para el equipo</h2>
@@ -1584,6 +1722,7 @@ function renderMain(){
   if(desk){if(!side){side=document.createElement('aside');side.id='side';side.className='side';side.setAttribute('aria-label','Menú');document.body.prepend(side)}side.innerHTML=sideHTML()}
   renderTop();renderTabs();
   if(phase==='noaccess'){view.innerHTML=viewNoAccess();return}
+  if(phase==='consent'){view.innerHTML=viewConsent();return}
   if(phase==='auth'){view.innerHTML=viewAuth();return}
   if(phase==='reset'){view.innerHTML=viewReset();return}
   if(phase==='pick'){view.innerHTML=viewPick();return}
@@ -1859,8 +1998,6 @@ function viewEquipo(){
       <div class="kpi ${st.late.length?'warn':''}"><b>${st.late.length}</b><span>Tomas fuera de horario</span></div>
       <div class="kpi ${nt.length?'bad':''}"><b>${nt.length}</b><span>No tomadas o sin registro</span></div>
     </div>
-    ${(()=>{let tot=0,ver=0;for(let i=0;i<7;i++){const kk=dkey(addDays(today0(),-i));slotsFor(kk).forEach(s=>{if(!s.med.strict||!['ok','late'].includes(s.st.k))return;tot++;const r=rec(kk,s.med,s.i);if(r&&r.verif&&r.verif.path)ver++})}
-      return verifyCfg().mode!=='off'||ver?`<p class="sub">Tomas críticas verificadas con ${verifyCfg().mode==='video'?'video':'foto o video'} en 7 días: <b class="num">${ver} de ${tot}</b></p>`:''})()}
     <div class="sec"><h2>Últimos análisis</h2><dl class="kv" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))">${LABS.map(labCell).join('')}</dl></div>
     <div class="sec"><h2>Controles</h2><dl class="kv" style="margin:0">
       <div><dt>Presión</dt><dd>${pa?`${pa.pas}/${pa.pad} <small>${fmtShort(pa.k)}</small>`:'—'}</dd></div>
@@ -1884,15 +2021,12 @@ function doseHTML(){
   const recorded=isDone(st.k);
   const status=st.k==='ok'||st.k==='late'?`<span class="chip ${st.k==='ok'?'ok':'warn'}" style="justify-self:start">${st.at?'Registrada a las '+st.at:'Tomada (sin hora)'}</span>`:st.k==='skip'?`<span class="chip neutral" style="justify-self:start">No tomada · ${esc(st.reason)}</span>`:st.k==='miss'?`<span class="chip bad" style="justify-self:start">Sin registro</span>`:'';
   const head=`<div class="grab"></div><div class="sheet-h"><div><div class="eyebrow">${isToday?'Hoy':fmtKey(k)} · ${t}</div><h3 id="sheet-title">${esc(m.name)}</h3><p class="sub">${esc(doseText(m,k))}${m.note?' · '+esc(m.note):''}</p></div><button class="x" data-act="close" aria-label="Cerrar">${I.x}</button></div>${status}`;
-  if(!canWrite)return head+(r&&r.verif&&r.verif.path?`<div class="sec"><span class="lab">Verificación · <span class="num">${r.verif.at}</span></span><div class="vbox" data-vpath="${esc(r.verif.path)}"><p class="hint">Cargando…</p></div></div>`:'');
+  if(!canWrite)return head;
   const canSnooze=isToday&&['due','overdue','snooze'].includes(st.k);
   const tp=m.taper?taperFor(m,k):null;
   const amt=m.taper?`<div class="fgrid"><div class="field"><label for="d-mg">Dosis</label><div class="inwrap"><input id="d-mg" inputmode="decimal" value="${r&&r.mg!=null?r.mg:(tp&&tp.mg!=null?tp.mg:'')}"><span class="u">mg</span></div></div><div class="field"><label for="d-n">Dosis n° (de ${m.taper.every})</label><input id="d-n" inputmode="numeric" value="${r&&r.n!=null?r.n:(tp&&tp.count?tp.count:'')}"></div><p class="hint" style="grid-column:1/-1">Si la licenciada te dio otra dosis, cámbiala aquí. El conteo sigue desde ese número.</p></div>`
     :m.qty!=null?`<div class="fgrid"><div class="field"><label for="d-q">Cantidad (${unitWord(m.unit,2)})</label><input id="d-q" inputmode="decimal" value="${r&&r.q!=null?r.q:m.qty}"></div><label class="checkrow" style="grid-column:auto;align-self:end;padding-bottom:10px"><input type="checkbox" id="d-keep"> Nueva cantidad desde hoy</label></div>`:'';
-  const vf=r&&r.verif, vbox=vf&&vf.path?`<div class="sec"><span class="lab">${vf.kind==='video'?'Video':'Foto'} de verificación · <span class="num">${vf.at}</span>${vf.up===false?' · pendiente de subir':''}</span><div class="vbox" data-vpath="${esc(vf.path)}"><p class="hint">Cargando…</p></div></div>`
-    :vf&&vf.kind==='skipped'?`<span class="chip neutral" style="justify-self:start">Sin verificar</span>`:'';
-  const vnow=recorded&&st.k!=='skip'&&needsVerify(m)&&!(vf&&vf.path)&&(verifyCfg().mode!=='random'||(vf&&vf.kind==='skipped'))?`<button class="btn" data-act="v-later">${verifyCfg().mode==='video'?'Verificar con video':'Verificar con foto'}</button>`:'';
-  return `${head}${vbox}${vnow}${amt}<p class="err" id="d-err" hidden></p>
+  return `${head}${amt}<p class="err" id="d-err" hidden></p>
   <div class="stack">
     ${isToday?`<button class="btn primary" data-act="d-now">${I.check} La tomé ahora · ${nowHHMM()}</button>`:''}
     <div class="inline"><label for="d-at">La tomé a las</label><input type="time" id="d-at" value="${r&&r.at||t}"><button class="btn small" data-act="d-at">Guardar</button></div>
@@ -1969,7 +2103,9 @@ function planHTML(){
       const stopped=gids().filter(g=>!versionOn(g,k)&&!fut.some(v=>gidOf(v)===g)).map(latestV);
       return (items?`<div class="plist">${items}</div>`:'<p class="empty-s">Sin medicamentos activos.</p>')+(stopped.length?`<p class="med-note">Suspendidos: ${stopped.map(v=>`${esc(v.name)} (hasta el ${v.until?fmtShort(v.until):'—'})`).join(' · ')}</p>`:'');
     })()}
+
     <button class="btn" data-act="p-new">${I.plus} Agregar medicamento</button>
+    ${canEditPlan||canWrite?`<button class="btn primary" data-act="rx-photo">Actualizar con foto de la receta</button>`:''}
   </div>
   ${NATIVE?`<div class="card soft"><h2>Alarmas de este celular</h2>
     <ul class="ticks">
@@ -1982,16 +2118,11 @@ function planHTML(){
     <div class="row2"><button class="btn" data-act="n-test">Probar alarma</button><button class="btn" data-act="n-perm">Permitir pantalla completa</button></div>
     <p class="hint" style="color:var(--ink)">"Revisar alarmas" comprueba los permisos y el ahorro de batería, y muestra si cada alarma sonó.</p>
   </div>`:`<div class="card soft"><h2>Avisos</h2><p class="hint" style="color:var(--ink)">En la versión web los avisos aparecen solo con la página abierta. Las alarmas que suenan con el celular bloqueado están en la app de Android.</p></div>`}
-  ${mode!=='patient'?'':`<div class="sec"><h2>Verificación de tomas</h2>
-    <div class="seg" role="group" aria-label="Versión">${[['off','Desactivada'],['random','Al azar'],['photo','Siempre foto'],['video','Siempre video']].map(([v,l])=>`<button class="tog" data-act="verify-mode" data-v="${v}" aria-pressed="${verifyCfg().mode===v}">${l}</button>`).join('')}</div>
-    ${verifyCfg().mode!=='off'?`<div class="seg" role="group" aria-label="Para qué tomas">${[['strict','Solo críticos'],['all','Todos']].map(([v,l])=>`<button class="tog" data-act="verify-scope" data-v="${v}" aria-pressed="${verifyCfg().scope===v}">${l}</button>`).join('')}</div>`:''}
-    <p class="hint">${verifyCfg().mode==='random'?'En algunas tomas, elegidas al azar sin ningún patrón (más o menos 1 de cada 3), se abre la cámara frontal en vivo para una foto tomando la pastilla. No se puede elegir de la galería.':'Al marcar una toma se abre la cámara frontal en vivo (no se puede elegir de la galería).'} La foto lleva la fecha y la hora, y la puede ver tu equipo.</p>
-  </div>
-  ${appearanceHTML()}`}
+  ${mode!=='patient'?'':`${appearanceHTML()}`}
   ${session&&mode==='patient'?`<div class="sec"><h2>Cuenta</h2><p class="sub">${esc(session.user.email)}</p>${passFormHTML()}<button class="btn ghost" data-act="logout">Cerrar sesión</button></div>`:''}`;
 }
 function openSheet(html){sheetIn.innerHTML=html;if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
-const openDose=(id,i,k)=>{cur={id,i:Number(i),k};openSheet(doseHTML());fillVerif()};
+const openDose=(id,i,k)=>{cur={id,i:Number(i),k};openSheet(doseHTML())};
 const openPlan=()=>{planEdit=null;openSheet(planHTML())};
 const refreshPlan=()=>{sheetIn.innerHTML=planHTML()};
 sheet.addEventListener('close',()=>{cur=null;planEdit=null;render()});
@@ -2025,6 +2156,21 @@ function readAmt(m,k){
 }
 
 /* ---------- eventos ---------- */
+document.addEventListener('change',e=>{
+  const t=e.target, f=t.dataset&&t.dataset.rx;if(!f||!rcp||!rcp.review)return;
+  const R=rcp.review, it=R.items[+t.dataset.i];
+  if(f==='eff'){R.eff=t.value||todayKey();return}
+  if(f==='stop'){R.missing[+t.dataset.j].stop=t.checked;return}
+  if(!it)return;
+  if(f==='apply')it.apply=t.checked;
+  else if(f==='until')it.until=t.checked;
+  else if(f==='name'){it.name=t.value;it.unknown=!t.value;const nk=t.value?rxKeyOfName(t.value):null;const m=t.value?gids().map(g=>versionOn(g,todayKey())).find(v=>v&&(v.name===t.value||rxKeyOfName(v.name)===nk)):null;it.m=m||null;if(nk)it.key=nk;if(it.kind!=='taper')it.status=t.value?(m?'change':'new'):'unknown';if(m){if(it.kind==='taper'&&m.times.length)it.times=m.times.slice(0,1);R.missing=R.missing.filter(x=>x.gid!==gidOf(m))}if(t.value)it.apply=true;sheetIn.innerHTML=rxHTML()}
+  else if(f==='strength')it.strength=t.value.trim();
+  else if(f==='qty'){const x=Number(String(t.value).replace(',','.'));it.qty=Number.isFinite(x)&&x>0?x:null}
+  else if(f==='every'){it.every=Number(t.value)||null;const pd=it.every&&it.every<24?Math.round(24/it.every):1;it.times=rxTimes(pd,it.every,it.m&&it.m.times.length===pd?it.m:null);sheetIn.innerHTML=rxHTML()}
+  else if(f==='times')it.times=String(t.value).split(/[,;\s]+/).filter(Boolean).map(x=>/^\d{1,2}:\d{2}$/.test(x)?fromMin(toMin(x)):x);
+  else if(f==='smg'||f==='sdays'||f==='stab'){const st=it.steps[+t.dataset.j], x=Number(String(t.value).replace(',','.'));st[{smg:'mg',sdays:'days',stab:'tab'}[f]]=Number.isFinite(x)?x:0}
+});
 document.addEventListener('input',e=>{if(e.target.id==='psearch'){pq=e.target.value;const tb=document.getElementById('prows');if(tb)tb.innerHTML=deskRowsHTML()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-act="p-open"]'))e.target.click()});
 document.addEventListener('click',e=>{
@@ -2040,7 +2186,7 @@ document.addEventListener('click',e=>{
       if(isDone(st.k)){openDose(gidOf(m),b.dataset.i,k);break}
       if(st.k==='future'||(st.k==='pending'&&st.inMin>60)){const key=k+'|'+gidOf(m)+'|'+b.dataset.i;if(confirmKey!==key||Date.now()-confirmAt>6000){confirmKey=key;confirmAt=Date.now();toast(`Esta toma es para las ${m.times[+b.dataset.i]}${k!==todayKey()?' de '+fmtShort(k):''}. Toca otra vez para marcarla ahora.`);break}confirmKey=null}
       const at=nowHHMM();setDose(k,m,+b.dataset.i,{s:'taken',at,...defAmt(m,k)});toast(`${m.name}: registrada a las ${at}`);
-      startVerify(k,[{med:m,i:+b.dataset.i,time:m.times[+b.dataset.i]}]);break;
+      break;
     }
     case 'open':if(m)openDose(gidOf(m),b.dataset.i,k);break;
     case 'take-group':{
@@ -2048,7 +2194,7 @@ document.addEventListener('click',e=>{
       saveDay(tk,d=>{todo.forEach(s=>{putRec(d,tk,s.med,s.i,{s:'taken',at,...defAmt(s.med,tk)})})});
       nativePost({type:'stopAlarm'});
       toast(`${todo.length} medicamento${todo.length>1?'s':''} de las ${t} registrado${todo.length>1?'s':''}`);
-      startVerify(tk,todo);break;
+      break;
     }
     case 'jump':document.getElementById('g-'+t.replace(':',''))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});break;
     case 'plan':openPlan();break;
@@ -2058,8 +2204,7 @@ document.addEventListener('click',e=>{
       if(!/^\d{2}:\d{2}$/.test(at))break;
       const am=readAmt(cm,cur.k);if(am.err){showErr('d-err',am.err);break}
       setDose(cur.k,cm,cur.i,{s:'taken',at,...am.rec});if(am.plan)savePlan(am.plan);
-      toast(`${cm.name}: registrada a las ${at}${am.plan?' · tu plan se actualizó':''}`);const vk=cur.k,vi=cur.i;sheet.close();
-      startVerify(vk,[{med:cm,i:vi,time:cm.times[vi]}]);break;
+      toast(`${cm.name}: registrada a las ${at}${am.plan?' · tu plan se actualizó':''}`);sheet.close();break;
     }
     case 'd-snooze':{const until=snoozeUntil(cur.k);setDose(cur.k,cm,cur.i,{s:'snooze',until});toast(`Te recordamos ${cm.name} a las ${fromMin(toMin(until))}`);sheet.close();break}
     case 'd-skip':{const r=sheetIn.querySelector('input[name="reason"]:checked');setDose(cur.k,cm,cur.i,{s:'skip',reason:r?r.value:REASONS[0]});toast(`${cm.name}: anotada como no tomada`);sheet.close();break}
@@ -2098,6 +2243,16 @@ document.addEventListener('click',e=>{
     }
     case 'panel':openPanel();break;
     case 'crash-reload':location.reload();break;
+    case 'rx-photo':rxPick();break;
+    case 'rx-save':rxSave();break;
+    case 'rx-step-add':{const it=rcp.review.items[+b.dataset.i];const l=it.steps[it.steps.length-1]||{mg:5,days:7,tab:5};it.steps.push({...l});sheetIn.innerHTML=rxHTML();break}
+    case 'rx-step-del':{const it=rcp.review.items[+b.dataset.i];if(it.steps.length>1)it.steps.pop();sheetIn.innerHTML=rxHTML();break}
+    case 'consent-ok':{
+      if(!document.getElementById('c-ok').checked){showErr('c-err','Marca la casilla para continuar.');break}
+      const at=new Date().toISOString();
+      enqueue([{t:'upd',table:'patients',row:{consent_at:at,consent_version:CONSENT_V},match:{id:patientId}}]);
+      if(S.plan)S.plan.consentAt=at;LS.set('mct-consent-'+patientId,at);phase='ready';tab='hoy';render();toast('Gracias. Ya puedes usar tu cuaderno.');break;
+    }
     case 'crash-reset':if(armed(b,'Toca otra vez para borrar')){clearLocalData(false);location.reload()}break;
     case 'rej-retry':outbox.unshift(...rejected.map(x=>x.op));rejected=[];LS.set(RJK(),rejected);LS.set(OBK(),outbox);render();flush();break;
     case 'rej-drop':if(armed(b,'¿Descartar? Toca otra vez')){rejected=[];LS.set(RJK(),rejected);refresh();render()}break;
@@ -2107,20 +2262,15 @@ document.addEventListener('click',e=>{
     case 'p-open':openFromPanel(b.dataset.id);break;
     case 'own':backToOwn();break;
     case 'staff':openStaff();break;
+    case 'patients-admin':openPatientsAdmin();break;
+    case 'pt-enroll':if(armed(b,'¿Aceptar?')){sb.rpc('staff_set_enrolled',{p_patient:b.dataset.id,p_on:true}).then(({error})=>{if(error)return toast(error.message||'No se pudo');toast('Paciente aceptado');panelRows=null;loadPanel();openPatientsAdmin()})}break;
+    case 'pt-copy':{const txt=ptCreated?welcomeMsg(ptCreated):'';try{navigator.clipboard.writeText(txt).then(()=>toast('Mensaje copiado. Pégalo en WhatsApp.'),()=>toast('Selecciona el texto y cópialo'))}catch(err){toast('Selecciona el texto y cópialo')}break}
+    case 'pw-reset':if(armed(b,'¿Cambiar? Toca otra vez')){const pass=genPass(), name=b.dataset.name;sb.rpc('admin_reset_password',{p_user:b.dataset.id,p_password:pass}).then(({error})=>{if(error)return toast(error.message||'No se pudo');pwShown={name,pass};sheetIn.innerHTML=document.getElementById('pt-form')?patientsAdminHTML():staffHTML();sheet.scrollTop=0})}break;
     case 'staff-toggle':sb.rpc('admin_set_staff_active',{p_user:b.dataset.id,p_active:b.dataset.on==='1'}).then(({error})=>{if(error)toast(error.message||'No se pudo');else openStaff()});break;
     case 'fl-add':if(canWrite)addFluid(b.dataset.k,b.dataset.ml);break;
     case 'fl-other':{const f=document.getElementById('fl-form');if(f){f.hidden=false;document.getElementById('fl-kind').value=b.dataset.k;const i=document.getElementById('fl-ml');i.placeholder=b.dataset.k==='in'?'mL de líquidos':'mL de orina';i.value='';i.focus()}break}
     case 'fl-del':if(armed(b,'¿Borrar?')){const id=b.dataset.id, bk=Object.keys(S.days).find(k=>(S.days[k].fl||[]).some(x=>x.id===id));if(bk){saveDay(bk,d=>{d.fl=(d.fl||[]).filter(x=>x.id!==id);recalcFluids(d)});toast('Anotación borrada')}}break;
     case 'go-ctrl':{location.hash='controles';setTimeout(()=>{const f=document.getElementById('v-'+b.dataset.field);if(f){f.focus();f.scrollIntoView({block:'center'})}},80);break}
-    case 'cam-shot':camShot();break;
-    case 'cam-send':camSend();break;
-    case 'cam-retry':if(cam){cam.blob=null;cam.url=null;cam.state='live';renderCam()}break;
-    case 'cam-skip':camSkip();break;
-    case 'v-later':{const vm=versionOn(cur.id,cur.k),vk=cur.k,vi=cur.i;sheet.close();if(vm)startVerify(vk,[{med:vm,i:vi,time:vm.times[vi]}],true);break}
-    case 'verify-mode':case 'verify-scope':{
-      const v={...verifyCfg()};if(a==='verify-mode')v.mode=b.dataset.v;else v.scope=b.dataset.v;
-      savePlan(p=>{p.verify=v});refreshPlan();break;
-    }
     case 'n-test':nativePost({type:'test'});toast('En unos segundos debería sonar una alarma de prueba');break;
     case 'n-perm':nativePost({type:'settings'});break;
     case 'diag':openDiag();break;
@@ -2176,6 +2326,18 @@ document.addEventListener('submit',e=>{
     const al=reading?readingAlerts(reading):[];
     if(sint.some(s=>RED_SYMPTOMS.includes(s)))al.push(['bad',sint.filter(s=>RED_SYMPTOMS.includes(s)).join(', '),'Síntoma de alarma: comunícate con tu unidad.']);
     flash={alerts:al,at:(k===todayKey()?'':fmtShort(k)+' ')+(hora||nowHHMM())};render();window.scrollTo({top:0});
+  }
+  if(id==='pt-form'){
+    const name=document.getElementById('pt-name').value.trim(), email=document.getElementById('pt-email').value.trim(), tx=document.getElementById('pt-tx').value||null, pass=document.getElementById('pt-pass').value.trim();
+    if(!name)return showErr('pt-err','Escribe el nombre.');
+    if(!/^\S+@\S+\.\S+$/.test(email))return showErr('pt-err','Escribe un correo válido.');
+    if(pass.length<10)return showErr('pt-err','La contraseña temporal debe tener al menos 10 caracteres.');
+    const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+    sb.rpc('staff_create_patient',{p_email:email,p_name:name,p_password:pass,p_tx_date:tx}).then(({error})=>{
+      btn.disabled=false;
+      if(error)return showErr('pt-err',error.message||'No se pudo crear la cuenta.');
+      ptCreated={name,email,pass};pwShown=null;sheetIn.innerHTML=patientsAdminHTML();sheet.scrollTop=0;panelRows=null;loadPanel();
+    });
   }
   if(id==='staff-form'){
     const name=document.getElementById('s-name').value.trim(), email=document.getElementById('s-email').value.trim(), r=document.getElementById('s-role').value, pass=document.getElementById('s-pass').value.trim();
