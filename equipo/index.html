@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-9lsOmLqhOGRxZCadIh7s2qJU9qPDWvNI+vzOnBSyuU4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-Xe7DvzjCjHi9uxNP7tEwZvEBuwZRjLCLaucUROTSzF8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B7A68">
@@ -147,7 +147,11 @@ b{font-weight:700}
 .rxd summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
 .daylist{display:grid;gap:2px}
 .dayrow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
-.dayrow .dh{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.dayrow .dh{display:flex;justify-content:space-between;gap:6px;font-size:14px;align-items:center;appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:4px 2px;border-radius:8px}
+.dayrow .dh:hover{background:var(--surface-2)}
+.dayt{display:grid;gap:6px;margin-bottom:12px}
+.dayt-h{display:flex;align-items:baseline;gap:8px}
+.dayt-h .num{font:700 16px var(--f-display)}
 .dayrow .dh b{font-weight:600}
 .dayrow .dots{flex-wrap:wrap}
 @media (max-width:360px){.dayrow{grid-template-columns:110px minmax(0,1fr)}}
@@ -1948,7 +1952,7 @@ function viewHistorial(){
     <div class="kpi ${st.miss.length+st.skip.length?'bad':''}"><b>${st.miss.length+st.skip.length}</b><span>No tomadas o sin registro</span></div>
   </div>
   <div class="sec"><div class="sec-h"><h2>Tus tomas</h2><div class="seg" role="group" aria-label="Periodo">${[[7,'Semana'],[30,'Mes']].map(([n,l])=>`<button class="tog" data-act="hist-range" data-n="${n}" aria-pressed="${histN===n}">${l}</button>`).join('')}</div></div>
-    ${histN===7?`<div class="tbl"><table><thead><tr><th class="l">Medicamento</th>${head}</tr></thead><tbody><tr><td class="l lab">Cumplimiento</td>${pctRow}</tr>${rows}</tbody></table></div>`:`<div class="daylist">${(()=>{const out=[];for(let i=0;i<30;i++){const k=dkey(addDays(t0,-i));const slots=slotsFor(k);if(!slots.length)continue;const done=slots.filter(x=>['ok','late'].includes(x.st.k)).length;const pct=Math.round(done/slots.length*100);const dots=slots.map(x=>`<button class="dotbtn" data-act="open" data-med="${gidOf(x.med)}" data-i="${x.i}" data-k="${k}" aria-label="${esc(x.med.name)} ${x.time}: ${x.st.k}"><i class="dot ${dc[x.st.k]||'na'}"></i></button>`).join('');out.push(`<div class="dayrow"><div class="dh"><b>${k===tk?'Hoy':fmtKey(k)}</b><span class="num t-${pctCls(pct)}">${pct}%</span></div><span class="dots">${dots}</span></div>`)}return out.join('')||'<p class="empty-s">Sin tomas registradas en este mes.</p>'})()}</div>`}
+    ${histN===7?`<div class="tbl"><table><thead><tr><th class="l">Medicamento</th>${head}</tr></thead><tbody><tr><td class="l lab">Cumplimiento</td>${pctRow}</tr>${rows}</tbody></table></div>`:`<div class="daylist">${(()=>{const out=[];for(let i=0;i<30;i++){const k=dkey(addDays(t0,-i));const slots=slotsFor(k);if(!slots.length)continue;const done=slots.filter(x=>['ok','late'].includes(x.st.k)).length;const pct=Math.round(done/slots.length*100);const dots=slots.map(x=>`<button class="dotbtn" data-act="open" data-med="${gidOf(x.med)}" data-i="${x.i}" data-k="${k}" aria-label="${esc(x.med.name)} ${x.time}: ${x.st.k}"><i class="dot ${dc[x.st.k]||'na'}"></i></button>`).join('');out.push(`<div class="dayrow"><button class="dh" data-act="day-open" data-k="${k}"><b>${k===tk?'Hoy':fmtKey(k)}</b><span class="num t-${pctCls(pct)}">${pct}%</span></button><span class="dots">${dots}</span></div>`)}return out.join('')||'<p class="empty-s">Sin tomas registradas en este mes.</p>'})()}</div>`}
     <div class="legend"><span><i class="dot ok"></i>A tiempo</span><span><i class="dot late"></i>Fuera de horario</span><span><i class="dot skip"></i>No tomada (con motivo)</span><span><i class="dot miss"></i>Sin registro</span><span><i class="dot na"></i>Pendiente</span><span>· No toca</span></div>
     ${canWrite?'<p class="hint">Toca un punto para corregir esa toma.</p>':''}
   </div>
@@ -2128,6 +2132,12 @@ function planHTML(){
   ${session&&mode==='patient'?`<div class="sec"><h2>Cuenta</h2><p class="sub">${esc(session.user.email)}</p>${passFormHTML()}<button class="btn ghost" data-act="logout">Cerrar sesión</button></div>`:''}`;
 }
 function openSheet(html){sheetIn.innerHTML=html;if(!sheet.open)sheet.showModal();sheet.scrollTop=0}
+function openDaySheet(k){
+  const slots=slotsFor(k);
+  const groups={};slots.forEach(s=>{(groups[s.time]=groups[s.time]||[]).push(s)});
+  const body=Object.keys(groups).sort((a,b)=>toMin(a)-toMin(b)).map(t=>`<div class="dayt"><div class="dayt-h"><span class="num">${t}</span><span class="lab">${band(t).label}</span></div>${groups[t].map(s=>`<button class="pitem" data-act="open" data-med="${gidOf(s.med)}" data-i="${s.i}" data-k="${k}"><div style="min-width:0"><b>${esc(s.med.name)}</b><div class="med-note">${esc(doseText(s.med,k))}${s.st.at&&s.st.at!==t?` · tomada ${esc(s.st.at)}`:''}</div></div>${chipFor(s.st)}</button>`).join('')}</div>`).join('');
+  openSheet(`<div class="grab"></div><div class="sheet-h"><div><div class="eyebrow">${k===todayKey()?'Hoy':fmtKey(k)}</div><h3 id="sheet-title">Tomas del día</h3></div><button class="x" data-act="close" aria-label="Cerrar">${I.x}</button></div>${body?`<div class="stack">${body}</div>${canWrite?'<p class="hint">Toca una toma para verla o corregirla.</p>':''}`:'<p class="empty-s">Este día no tocaban tomas.</p>'}`);
+}
 const openDose=(id,i,k)=>{cur={id,i:Number(i),k};openSheet(doseHTML())};
 const openPlan=()=>{planEdit=null;openSheet(planHTML())};
 const refreshPlan=()=>{sheetIn.innerHTML=planHTML()};
@@ -2187,6 +2197,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'tab':if(location.hash.slice(1)===b.dataset.tab){tab=b.dataset.tab;render()}else location.hash=b.dataset.tab;break;
     case 'hist-range':histN=Number(b.dataset.n)||7;render();break;
+    case 'day-open':openDaySheet(b.dataset.k);break;
     case 'take':{
       if(!canWrite||!m)break;
       const st=slotStatus(k,m,+b.dataset.i);
