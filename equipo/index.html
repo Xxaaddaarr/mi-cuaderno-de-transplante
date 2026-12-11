@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-M1NsTC33lgEnrmlCnMgk6xvxmEvIXW9wNJG22b5nBb4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HhdcJaD2ukjc0orGu+dOBwQdq1T+rPXnyQizBoehNg8=' 'sha256-Fxb4dkVB1/svUfhTm6iISQxZmrrHzBBtAAtQtzf2Edo=' 'sha256-qGftvPsCk3Cu7HIj3WGAtWC2IfvjvGTGWE+wNp0be84=' 'sha256-9lsOmLqhOGRxZCadIh7s2qJU9qPDWvNI+vzOnBSyuU4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wbivucivzmudlwtbovjd.supabase.co; media-src 'self' blob: https://wbivucivzmudlwtbovjd.supabase.co; connect-src 'self' https://wbivucivzmudlwtbovjd.supabase.co wss://wbivucivzmudlwtbovjd.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B7A68">
@@ -145,6 +145,12 @@ b{font-weight:700}
 .srow input{width:58px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .rximg{width:100%;border-radius:10px;margin-top:8px}
 .rxd summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.daylist{display:grid;gap:2px}
+.dayrow{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.dayrow .dh{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.dayrow .dh b{font-weight:600}
+.dayrow .dots{flex-wrap:wrap}
+@media (max-width:360px){.dayrow{grid-template-columns:110px minmax(0,1fr)}}
 .checks{display:grid;gap:8px}
 .dcheck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .dcheck .dot-s{width:12px;height:12px;border-radius:50%;background:var(--ok)}
@@ -516,7 +522,7 @@ const I={
 
 /* ---------- estado ---------- */
 let S={plan:null,days:{}}, db=null, canWrite=false, phase='loading', stale=false;
-let tab='hoy', flash=null, cur=null, planEdit=null, labSel='crea', pendingRender=false;
+let tab='hoy', flash=null, cur=null, planEdit=null, labSel='crea', pendingRender=false, histN=7;
 /* Personal de la unidad: rol (admin | doctor | nurse), modo de la app y lo que puede editar */
 let staffRole=null, staffName='', hasOwn=true, mode='patient', canEditPlan=false, panelRows=null, panelAt=null, panelErr='';
 const view=document.getElementById('view'), sheet=document.getElementById('sheet'), sheetIn=document.getElementById('sheet-in');
@@ -1918,7 +1924,7 @@ function drawChart(){
 let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(tab==='analisis')drawChart()},150)});
 
 function viewHistorial(){
-  const st=stats(7), t0=today0(), tk=todayKey();
+  const st=stats(histN), t0=today0(), tk=todayKey();
   const keys=[...Array(7)].map((_,i)=>dkey(addDays(t0,i-6)));
   const head=keys.map(k=>{const d=parseKey(k);return `<th class="${k===tk?'today':''}"><span class="dw">${k===tk?'hoy':DAYS[d.getDay()]}</span><span class="num dd">${d.getDate()}</span></th>`}).join('');
   const pctRow=st.days.map(d=>{const p=d.total?Math.round(d.taken/d.total*100):null;return `<td class="num t-${pctCls(p)}">${p==null?'—':p+'%'}</td>`}).join('');
@@ -1937,13 +1943,13 @@ function viewHistorial(){
     return `<tr><td class="l">${fmtKey(k)}</td><td class="num ${hi?'t-warn':''}">${show?show.pas+'/'+show.pad:'—'}</td><td class="num">${d.peso!=null?fmtNum(d.peso):'—'}</td><td class="num">${d.diu!=null?d.diu:'—'}</td><td class="num">${d.agua!=null?d.agua:'—'}</td><td class="num">${d.dren!=null?d.dren:'—'}</td></tr>`;
   }).join('');
   return `<div class="kpis k3">
-    <div class="kpi ${pctCls(st.pct)}"><b>${st.pct??'—'}%</b><span>Adherencia 7 días</span></div>
+    <div class="kpi ${pctCls(st.pct)}"><b>${st.pct??'—'}%</b><span>Adherencia ${histN} días</span></div>
     <div class="kpi ${st.late.length?'warn':''}"><b>${st.late.length}</b><span>Fuera de horario</span></div>
     <div class="kpi ${st.miss.length+st.skip.length?'bad':''}"><b>${st.miss.length+st.skip.length}</b><span>No tomadas o sin registro</span></div>
   </div>
-  <div class="sec"><h2>Tomas de la semana</h2>
-    <div class="tbl"><table><thead><tr><th class="l">Medicamento</th>${head}</tr></thead><tbody><tr><td class="l lab">Cumplimiento</td>${pctRow}</tr>${rows}</tbody></table></div>
-    <div class="legend"><span><i class="dot ok"></i>A tiempo</span><span><i class="dot late"></i>Fuera de horario</span><span><i class="dot skip"></i>No tomada (con motivo)</span><span><i class="dot miss"></i>Sin registro</span><span><i class="dot na"></i>Pendiente</span><span><i class="dot ok v"></i>Con foto o video</span><span>· No toca</span></div>
+  <div class="sec"><div class="sec-h"><h2>Tus tomas</h2><div class="seg" role="group" aria-label="Periodo">${[[7,'Semana'],[30,'Mes']].map(([n,l])=>`<button class="tog" data-act="hist-range" data-n="${n}" aria-pressed="${histN===n}">${l}</button>`).join('')}</div></div>
+    ${histN===7?`<div class="tbl"><table><thead><tr><th class="l">Medicamento</th>${head}</tr></thead><tbody><tr><td class="l lab">Cumplimiento</td>${pctRow}</tr>${rows}</tbody></table></div>`:`<div class="daylist">${(()=>{const out=[];for(let i=0;i<30;i++){const k=dkey(addDays(t0,-i));const slots=slotsFor(k);if(!slots.length)continue;const done=slots.filter(x=>['ok','late'].includes(x.st.k)).length;const pct=Math.round(done/slots.length*100);const dots=slots.map(x=>`<button class="dotbtn" data-act="open" data-med="${gidOf(x.med)}" data-i="${x.i}" data-k="${k}" aria-label="${esc(x.med.name)} ${x.time}: ${x.st.k}"><i class="dot ${dc[x.st.k]||'na'}"></i></button>`).join('');out.push(`<div class="dayrow"><div class="dh"><b>${k===tk?'Hoy':fmtKey(k)}</b><span class="num t-${pctCls(pct)}">${pct}%</span></div><span class="dots">${dots}</span></div>`)}return out.join('')||'<p class="empty-s">Sin tomas registradas en este mes.</p>'})()}</div>`}
+    <div class="legend"><span><i class="dot ok"></i>A tiempo</span><span><i class="dot late"></i>Fuera de horario</span><span><i class="dot skip"></i>No tomada (con motivo)</span><span><i class="dot miss"></i>Sin registro</span><span><i class="dot na"></i>Pendiente</span><span>· No toca</span></div>
     ${canWrite?'<p class="hint">Toca un punto para corregir esa toma.</p>':''}
   </div>
   <div class="sec"><h2>Controles por día</h2>
@@ -2180,6 +2186,7 @@ document.addEventListener('click',e=>{
   const cm=cur?versionOn(cur.id,cur.k):null;
   switch(a){
     case 'tab':if(location.hash.slice(1)===b.dataset.tab){tab=b.dataset.tab;render()}else location.hash=b.dataset.tab;break;
+    case 'hist-range':histN=Number(b.dataset.n)||7;render();break;
     case 'take':{
       if(!canWrite||!m)break;
       const st=slotStatus(k,m,+b.dataset.i);
